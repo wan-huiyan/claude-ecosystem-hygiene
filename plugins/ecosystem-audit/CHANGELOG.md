@@ -1,5 +1,14 @@
 # Changelog — ecosystem-audit
 
+## v1.2.4 — 2026-12-23
+
+### Fix: pointers to sections that do not exist
+
+`SKILL.md` and `README.md` told the reader to open two ab-harness sections ("Noise floor" and
+"C11 saturation") that ab-harness does not have. The pointers are removed. The layered-ablation
+figures quoted beside them are now marked as not backed by data in this repo. Scoring and the
+description are unchanged.
+
 ## v1.2.2 — 2026-08-04
 
 ### Fix: description was over the skill-listing cap since v1.0.0 (159 chars invisible)

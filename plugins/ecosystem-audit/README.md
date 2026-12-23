@@ -1,6 +1,6 @@
 # ecosystem-audit
 
-**Version:** 1.2.3 | **License:** MIT | **Author:** wan-huiyan
+**Version:** 1.2.4 | **License:** MIT | **Author:** wan-huiyan
 
 Full-coverage Claude Code ecosystem audit across 9 artifact categories — skills, memory,
 handoffs, ADRs, plans, reviews, findings, tasks, worktrees. Orchestrates 4 parallel scan
@@ -37,7 +37,7 @@ Phase 3: Report (write files)
 ### Change A — A/B-evidence-backed T1 promotion
 
 T1 now means **evidence-backed load-bearing**, not merely "frequently referenced."
-Motivated by the v3 layered ablation (240 cells, n=15): `lessons.md` was the highest-ref
+Motivated by the v3 layered ablation (240 cells, n=15; that run's data is not in this repo): `lessons.md` was the highest-ref
 layer but its Δ was within noise, while `skills+plugins` cleanly separated from the noise
 floor (80% → 43% pitfall-avoided rate when stripped).
 
@@ -47,8 +47,8 @@ floor (80% → 43% pitfall-avoided rate when stripped).
 
 Layers missing both conditions generate a `t1_warning` in the scoring output and report.
 
-Cross-reference: ab-harness v1.2.0 §"Noise floor: design a no-op cell" and
-§"C11 saturation: everything-stripped ties the no-op control."
+ab-harness does not yet describe how to run a no-op cell. Without that data, use
+`evidence: "reference-count-only"`.
 
 ### Change B — Correctness-vs-latency annotation per skill layer
 

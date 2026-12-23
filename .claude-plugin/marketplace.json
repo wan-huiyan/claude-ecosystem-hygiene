@@ -11,7 +11,7 @@
       "name": "ab-harness",
       "source": "./plugins/ab-harness",
       "description": "Counterfactual A/B + layered-ablation harness for Claude Code setup. Measures whether your ~/.claude/ stack actually improves task outcomes. Heavyweight ($10\u2013$80 per run, 30min\u20133hrs). Pairs with ecosystem-audit (identify HOT artifacts) and memory-hygiene (prune what the harness shows adds no value).",
-      "version": "1.2.0"
+      "version": "1.2.1"
     },
     {
       "name": "claude-plugin-repo-ci-release",
@@ -35,7 +35,7 @@
       "name": "ecosystem-audit",
       "source": "./plugins/ecosystem-audit",
       "description": "Full-coverage Claude Code ecosystem audit: skills usage from JSONL session logs, memory hygiene, handoff lifecycle, ADR integrity, worktree lifecycle scoring, and automation health. Produces an interactive HTML report with radar chart.",
-      "version": "1.2.3"
+      "version": "1.2.4"
     },
     {
       "name": "green-gate-never-examined-the-case",
@@ -53,7 +53,7 @@
       "name": "repo-hygiene",
       "source": "./plugins/repo-hygiene",
       "description": "Pre-PR checklist and repo cleanup for data-science / analytics projects \u2014 catches data files committed to git, hardcoded /Users/ paths, tracked runtime artifacts, and client data in public repos. The project-quality track's 'clean' tool, sibling to test-effectiveness-auditor.",
-      "version": "1.2.0"
+      "version": "1.2.1"
     },
     {
       "name": "skill-portfolio-repo-placement-scan",
