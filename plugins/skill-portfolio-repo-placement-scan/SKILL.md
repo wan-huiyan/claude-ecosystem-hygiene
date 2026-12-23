@@ -17,7 +17,7 @@ description: >
   scoring one skill's structural quality (`schliff`), syncing installed skills with their
   GitHub repos (`skill-sync`), or creating/publishing a brand-new skill (`skill-creator`).
 author: wan-huiyan
-version: 1.0.0
+version: 1.0.1
 ---
 
 # Skill-Portfolio → Repo Placement Scan
