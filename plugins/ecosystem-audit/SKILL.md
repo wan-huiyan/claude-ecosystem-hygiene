@@ -1,6 +1,6 @@
 ---
 name: ecosystem-audit
-version: 1.2.2
+version: 1.2.4
 updated: 2026-08-04
 description: >
   ALWAYS use this skill when the user asks any question about their Claude Code setup, installed
@@ -204,7 +204,7 @@ Actions are classified by urgency:
 
 T1 means **evidence-backed load-bearing**, not merely "frequently referenced." High
 reference count alone does not predict A/B contribution — the v3 layered ablation
-(240 cells, n=15) found that `lessons.md` (highest-ref layer) had a Δ within noise,
+(240 cells, n=15; that run's data is not in this repo) found that `lessons.md` (highest-ref layer) had a Δ within noise,
 while `skills+plugins` (lower ref count) cleanly separated from the noise floor
 (pitfall-avoided rate 80% → 43% when stripped).
 
@@ -219,8 +219,8 @@ If neither condition is met, `score_health.py` emits a `t1_warnings` entry. The
 audit report **must** surface this warning — a silently-promoted T1 erodes trust in
 the tier system.
 
-Cross-reference: ab-harness v1.2.0 §"Noise floor: design a no-op cell" and
-§"C11 saturation: everything-stripped ties the no-op control."
+ab-harness does not yet describe how to run a no-op cell. Without that data, use
+`evidence: "reference-count-only"`.
 
 ### Correctness-vs-Latency Annotation (v1.2.0)
 
@@ -304,8 +304,6 @@ This skill is designed to work alongside, not replace:
 
 - **ab-harness** (v1.2.0+): Counterfactual A/B + layered-ablation harness. Run to generate
   the `ab_evidence` fields this skill uses for T1 validation and latency annotation.
-  Key sections: §"Noise floor: design a no-op cell" (threshold calibration) and
-  §"C11 saturation: everything-stripped ties the no-op control" (why all-stripped ≠ signal).
 - **schliff:doctor**: Structural quality scoring of individual SKILL.md files (7-dimension
   scoring). Run after ecosystem-audit identifies dormant skills to assess whether they're
   worth keeping based on quality.

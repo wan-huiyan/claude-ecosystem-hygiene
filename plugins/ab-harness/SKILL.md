@@ -12,7 +12,7 @@ description: |
   how to mine num_turns/tool_calls/pitfall-hits from the resulting JSONL transcripts,
   and the honest caveats any n=3 harness report must declare.
 author: wan-huiyan (Claude-assisted, from 2026-04-21 binary A/B session; layered-ablation extensions 2026-04-23)
-version: 1.2.0
+version: 1.2.1
 date: 2026-04-23
 ---
 
@@ -25,8 +25,8 @@ lessons, skills, plugins, hooks, auto-memory) *actually helps* on representative
 tasks, not just whether artifacts get referenced (that's `ecosystem-audit`'s job).
 
 Naive attempts fail because:
-- The default Claude Code run pulls the full `~/.claude` context — there's no obvious
-  switch to "turn the setup off."
+- The default Claude Code run pulls the full `~/.claude` context. There are several
+  ways to turn it off, and they do not remove the same things (Step 1).
 - Simply `cd`-ing to a different project doesn't help — global axioms/skills still
   load.
 - Even with a clean env, the *project repo's* `docs/runbooks/`, `docs/findings/`,
@@ -47,7 +47,29 @@ Naive attempts fail because:
 
 ### Step 1 — Verify the clean-env mechanism before spending a cent
 
-The knob is `CLAUDE_CONFIG_DIR`. Point it at an empty dir:
+First run the free check. It needs no login and reads none of your files: it builds a
+throwaway setup and records what your `claude` version sends under each switch.
+
+```bash
+python3 <this skill's folder>/scripts/check_isolation.py
+```
+
+On Claude Code 2.1.339 it printed:
+
+| mode | user CLAUDE.md | file it imports | user skill | auto memory | project CLAUDE.md | SessionStart hook |
+|---|---|---|---|---|---|---|
+| full setup | sent | sent | sent | sent | sent | ran |
+| empty CLAUDE_CONFIG_DIR | - | - | - | - | sent | - |
+| --safe-mode | - | - | - | - | - | - |
+| --bare | - | - | - | - | - | - |
+
+So the switches answer different questions. An empty `CLAUDE_CONFIG_DIR` keeps the
+project's `CLAUDE.md`: it measures what `~/.claude` adds. `--safe-mode` and `--bare`
+drop the project's `CLAUDE.md` too: they measure what all of your instructions add.
+Say in the report which one you used. `--safe-mode` keeps your normal login; `--bare`
+accepts only an API key (see `claude --help`).
+
+The steps below use `CLAUDE_CONFIG_DIR`. Point it at an empty dir:
 
 ```bash
 mkdir -p /tmp/claude-empty
@@ -66,6 +88,7 @@ Expected diff vs a normal run (same probe, no env var):
 | project auto-memory (`~/.claude/projects/*/memory/MEMORY.md`) | injected | empty |
 
 **What it does NOT isolate** (important for caveats):
+- The project's `CLAUDE.md`, which is still loaded.
 - Files in the **project repo** — `docs/runbooks/`, `docs/decisions/`, `findings/`,
   in-repo `MEMORY.md`. Claude can still `Read`/`Glob` them. This is usually what
   you want (you're measuring the marginal value of `~/.claude`, not rebuilding the
@@ -197,7 +220,8 @@ misleading colleagues:
    Prompt phrasing could cue deeper analysis.
 4. **Project-repo files leak into clean env.** `CLAUDE_CONFIG_DIR` isolates 4 of
    the 6 setup layers (global CLAUDE.md imports, global skills, global hooks,
-   project auto-memory). It does NOT isolate in-repo `docs/` or in-repo `MEMORY.md`.
+   project auto-memory). It does NOT isolate the project's `CLAUDE.md`, in-repo `docs/`
+   or in-repo `MEMORY.md`.
    The harness measures the marginal value of the first 4 layers, not the total
    setup. Say so.
 5. **Turn count is a weak quality proxy.** A clean env can "finish" fast with a

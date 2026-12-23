@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "claude-ecosystem-hygiene",
-  "description": "Nine complementary skills for auditing, measuring, and maintaining Claude Code ecosystem health and project test quality. Audit \u2192 measure (Claude stack + project tests) \u2192 clean \u2192 stay consistent: identify HOT vs DORMANT artifacts, measure whether the HOT ones actually improve outcomes, measure whether your project's automated tests actually catch bugs, prune what doesn't pull its weight, and keep project docs in sync with the lessons that supersede them.",
+  "description": "Ten complementary skills for auditing, measuring, and maintaining Claude Code ecosystem health and project test quality. Audit \u2192 measure (Claude stack + project tests) \u2192 clean \u2192 stay consistent: identify HOT vs DORMANT artifacts, measure whether the HOT ones actually improve outcomes, measure whether your project's automated tests actually catch bugs, prune what doesn't pull its weight, and keep project docs in sync with the lessons that supersede them.",
   "owner": {
     "name": "wan-huiyan",
     "url": "https://github.com/wan-huiyan"
@@ -11,7 +11,7 @@
       "name": "ab-harness",
       "source": "./plugins/ab-harness",
       "description": "Counterfactual A/B + layered-ablation harness for Claude Code setup. Measures whether your ~/.claude/ stack actually improves task outcomes. Heavyweight ($10\u2013$80 per run, 30min\u20133hrs). Pairs with ecosystem-audit (identify HOT artifacts) and memory-hygiene (prune what the harness shows adds no value).",
-      "version": "1.2.0"
+      "version": "1.2.1"
     },
     {
       "name": "claude-plugin-repo-ci-release",
@@ -21,9 +21,12 @@
     },
     {
       "name": "context-police",
-      "source": "./plugins/context-police",
-      "description": "Patrol the context budget: measure the skills/agents catalog token cost (injected every turn + into every subagent), trim it per-project (skillOverrides) or globally (disable-model-invocation), emit an interactive HTML recap, and curate episodic lessons out of the always-on catalog by description intent. The retrieval-hook-as-replacement idea was tested to ground and killed by a base-rate wall. Bundled from wan-huiyan/context-police.",
-      "version": "2.4.0"
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/wan-huiyan/context-police.git",
+        "path": "plugins/context-police"
+      },
+      "description": "Patrol the context budget: measure the skills/agents catalog token cost (injected every turn + into every subagent), trim it per-project (skillOverrides) or globally (disable-model-invocation), emit an interactive HTML recap, and curate episodic lessons out of the always-on catalog by description intent. The retrieval-hook-as-replacement idea was tested to ground and killed by a base-rate wall. Bundled from wan-huiyan/context-police."
     },
     {
       "name": "doc-freshness-reverse-lint",
@@ -35,7 +38,7 @@
       "name": "ecosystem-audit",
       "source": "./plugins/ecosystem-audit",
       "description": "Full-coverage Claude Code ecosystem audit: skills usage from JSONL session logs, memory hygiene, handoff lifecycle, ADR integrity, worktree lifecycle scoring, and automation health. Produces an interactive HTML report with radar chart.",
-      "version": "1.2.3"
+      "version": "1.2.4"
     },
     {
       "name": "green-gate-never-examined-the-case",
@@ -45,15 +48,18 @@
     },
     {
       "name": "memory-hygiene",
-      "source": "./plugins/memory-hygiene",
-      "description": "Audit and clean up Claude Code's persistent memory system \u2014 MEMORY.md, memory topic files, lessons, axioms, phase templates, ADRs, and the project docs/ taxonomy. v3.3 defines the canonical 7-bucket docs/ taxonomy session-handoff dispatches to and adds label-table integrity audit.",
-      "version": "3.5.0"
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/wan-huiyan/memory-hygiene.git",
+        "path": "plugins/memory-hygiene"
+      },
+      "description": "Audit and clean up Claude Code's persistent memory system \u2014 MEMORY.md, memory topic files, lessons, axioms, phase templates, ADRs, and the project docs/ taxonomy. v3.3 defines the canonical 7-bucket docs/ taxonomy session-handoff dispatches to and adds label-table integrity audit."
     },
     {
       "name": "repo-hygiene",
       "source": "./plugins/repo-hygiene",
       "description": "Pre-PR checklist and repo cleanup for data-science / analytics projects \u2014 catches data files committed to git, hardcoded /Users/ paths, tracked runtime artifacts, and client data in public repos. The project-quality track's 'clean' tool, sibling to test-effectiveness-auditor.",
-      "version": "1.2.0"
+      "version": "1.2.1"
     },
     {
       "name": "skill-portfolio-repo-placement-scan",
@@ -63,9 +69,12 @@
     },
     {
       "name": "test-effectiveness-auditor",
-      "source": "./plugins/test-effectiveness-auditor",
-      "description": "Quantitatively measure how effective a project's automated test suite is at catching real bugs, by replaying historical incidents at pre-fix commits and classifying CI failure history. Sibling 'measure' tool to ab-harness \u2014 ab-harness measures whether your Claude Code stack improves outcomes, this measures whether your project's tests do. Bundled from wan-huiyan/test-effectiveness-auditor.",
-      "version": "1.0.0"
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/wan-huiyan/test-effectiveness-auditor.git",
+        "path": "plugins/test-effectiveness-auditor"
+      },
+      "description": "Would today's tests catch an old bug if it came back? Undoes the production part of past fixes on current code, runs the suite, and reports caught, missed or could-not-apply; also reviews CI failure history. Installed from wan-huiyan/test-effectiveness-auditor."
     }
   ]
 }
