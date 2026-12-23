@@ -29,11 +29,11 @@ Reference counts are a starting point, not a verdict. `ecosystem-audit` catches 
 | Plugin | Stage | What it does |
 |--------|-------|--------------|
 | [`ecosystem-audit`](plugins/ecosystem-audit/) | **Audit** | Full-coverage audit across 9 artifact categories (skills, memory, handoffs, ADRs, plans, reviews, findings, tasks, worktrees), scored on 6 radar axes — the four `docs/` categories roll up into one **Docs** axis. Parses JSONL session logs for real skill invocation data. Produces interactive HTML report with radar chart and prioritized P0/P1/P2 cleanup actions. |
-| [`context-police`](plugins/context-police/) | **Curate (context budget)** | Patrol the token cost of a runaway skills/agents catalog (injected every turn **and into every subagent**, paid `×N` on fan-out). Measure the per-turn / per-subagent overhead, trim it per-project (`skillOverrides`) or globally (`disable-model-invocation: true`) **without deleting a single skill**, and emit an interactive HTML recap of exactly what got hidden and why. Fixes the root cause `ecosystem-audit` surfaces: most catalog bloat is *episodic lessons mis-stored as force-loaded skills* — curate them out by description intent. (The tempting alternative, an on-demand retrieval hook, was tested to ground and **killed** by a base-rate wall: precision-when-firing <0.5% for both keyword *and* embedding gates.) Bundled from [`wan-huiyan/context-police`](https://github.com/wan-huiyan/context-police). |
+| [`context-police`](https://github.com/wan-huiyan/context-police) | **Curate (context budget)** | Patrol the token cost of a runaway skills/agents catalog (injected every turn **and into every subagent**, paid `×N` on fan-out). Measure the per-turn / per-subagent overhead, trim it per-project (`skillOverrides`) or globally (`disable-model-invocation: true`) **without deleting a single skill**, and emit an interactive HTML recap of exactly what got hidden and why. Fixes the root cause `ecosystem-audit` surfaces: most catalog bloat is *episodic lessons mis-stored as force-loaded skills* — curate them out by description intent. (The tempting alternative, an on-demand retrieval hook, was tested to ground and **killed** by a base-rate wall: precision-when-firing <0.5% for both keyword *and* embedding gates.) Lives in [`wan-huiyan/context-police`](https://github.com/wan-huiyan/context-police); this bundle installs it from there. |
 | [`ab-harness`](plugins/ab-harness/) | **Measure** | Counterfactual A/B + layered-ablation harness. Runs each task twice (setup-ON vs setup-OFF) or strips one layer at a time from a full baseline, then reports turns, tool calls, cost, and pitfall-keyword hits. **Heavyweight: $10–$80, 30min–3hrs.** Pair with the audit to turn reference-count signals into actual quality measurements. |
-| [`memory-hygiene`](plugins/memory-hygiene/) | **Clean** | Deep audit of the persistent knowledge stack: MEMORY.md bloat (200-line threshold), axioms (Cowan cap of 12), lessons deduplication, ADR integrity (MADR 4.0), tier-placement violations, session compression backlog. Grounded in cognitive science (Cowan 2001) and LLM research (Liu et al. 2024). |
+| [`memory-hygiene`](https://github.com/wan-huiyan/memory-hygiene) | **Clean** | Deep audit of the persistent knowledge stack: MEMORY.md bloat (200-line threshold), axioms (Cowan cap of 12), lessons deduplication, ADR integrity (MADR 4.0), tier-placement violations, session compression backlog. Grounded in cognitive science (Cowan 2001) and LLM research (Liu et al. 2024). Lives in [`wan-huiyan/memory-hygiene`](https://github.com/wan-huiyan/memory-hygiene); this bundle installs it from there. |
 | [`doc-freshness-reverse-lint`](plugins/doc-freshness-reverse-lint/) | **Stay consistent** | Event-driven PostToolUse hook + weekly cron that catches project `docs/` contradicting the lessons that supersede them. When you add "don't sort by p-value" to `lessons.md`, the hook greps `docs/research/**` for literal matches and surfaces them as candidate stale claims — file:line only, never auto-edits. Conservative guardrails (explicit negation, multi-token phrase, one phrase per rule, silent on zero hits) prevent false positives on qualified content. |
-| [`test-effectiveness-auditor`](plugins/test-effectiveness-auditor/) | **Measure (project tests)** | Quantitatively answers "how many bugs do our tests actually catch?" Mines `docs/findings/`, `docs/issues/`, and git log fix commits, then for each incident checks out the pre-fix SHA in a temp worktree, runs the project's test command, and classifies as `caught` / `gap_testable` / `gap_hard` / `unrunnable`. Sibling 'measure' tool to `ab-harness` — ab-harness measures the Claude stack, this measures your project's own tests. Read-only, never auto-writes tests. Bundled from [`wan-huiyan/test-effectiveness-auditor`](https://github.com/wan-huiyan/test-effectiveness-auditor). |
+| [`test-effectiveness-auditor`](https://github.com/wan-huiyan/test-effectiveness-auditor) | **Measure (project tests)** | Quantitatively answers "how many bugs do our tests actually catch?" Mines `docs/findings/`, `docs/issues/`, and git log fix commits, then for each incident checks out the pre-fix SHA in a temp worktree, runs the project's test command, and classifies as `caught` / `gap_testable` / `gap_hard` / `unrunnable`. Sibling 'measure' tool to `ab-harness` — ab-harness measures the Claude stack, this measures your project's own tests. Read-only, never auto-writes tests. Lives in [`wan-huiyan/test-effectiveness-auditor`](https://github.com/wan-huiyan/test-effectiveness-auditor); this bundle installs it from there. |
 | [`repo-hygiene`](plugins/repo-hygiene/) | **Clean (project repo)** | Pre-PR checklist that catches the repo-level mistakes that cost hours later: data files committed to git (`.csv`/`.db`/`.parquet`), hardcoded `/Users/` paths, tracked runtime artifacts, branch-ownership confusion, internal docs drifting from deliverables, and **client data in public repos**. Every item came from a real incident. Run it before `gh pr create`, before merging, or at handover — the project-quality track's 'clean' tool, sibling to `test-effectiveness-auditor`. v1.2.0 adds item 10: when *reviewing/auditing* a repo, probe live CI + run the repo's own tests before eyeballing files. |
 | [`green-gate-never-examined-the-case`](plugins/green-gate-never-examined-the-case/) | **Verify (a check itself)** | A check reported clean without examining the case it exists for — "green" meant "nothing ran". Five measured mechanisms: scope excludes the case (a disabled skill's over-cap description reporting `over: False`); malformed input succeeds trivially; the error lands on a channel nobody reads (`git diff A...B` across unrelated histories exits 128 with empty stdout); a plumbing default kills one input (a depth-1 checkout halved a two-source gate — 26 claimed versions on the runner vs 28 locally, green either way); and the guard fires, is acted on correctly, and the damage still stands. The test is two clauses: make it fail on purpose once, and check what the failure already cost before clearing it. Complements `test-effectiveness-auditor` — that measures a suite's catch rate over history, this is about one check that cannot fail on its own case. |
 | [`skill-portfolio-repo-placement-scan`](plugins/skill-portfolio-repo-placement-scan/) | **Author (placement)** | Scan a portfolio of authored skills and produce, per target repo, a precise list of which skills to ADD, which to UPDATE (with drift direction), and which to CROSS-LINK rather than copy. Per-repo function-level inclusion bars, portfolio deduplication (never recommend a skill already homed elsewhere), and a `version`/`last_verified` divergence check. Decides *placement*; run before `skill-portfolio-audit` (which audits quality). Never mutates — emits a recommendation report. |
@@ -77,7 +77,7 @@ claude: *triggers memory-hygiene*
 
 ## Installation
 
-### Install all nine (recommended)
+### Install all ten (recommended)
 
 ```bash
 claude plugin marketplace add wan-huiyan/claude-ecosystem-hygiene
@@ -88,23 +88,39 @@ claude plugin install memory-hygiene@claude-ecosystem-hygiene
 claude plugin install doc-freshness-reverse-lint@claude-ecosystem-hygiene
 claude plugin install test-effectiveness-auditor@claude-ecosystem-hygiene
 claude plugin install repo-hygiene@claude-ecosystem-hygiene
+claude plugin install green-gate-never-examined-the-case@claude-ecosystem-hygiene
 claude plugin install skill-portfolio-repo-placement-scan@claude-ecosystem-hygiene
 claude plugin install claude-plugin-repo-ci-release@claude-ecosystem-hygiene
 ```
 
-### Install individually via git
+`memory-hygiene`, `context-police` and `test-effectiveness-auditor` are kept in their own
+repos. This marketplace lists them and Claude Code fetches them from there, so an install
+made under the old names keeps working.
+
+### Or copy the skills by hand
 
 ```bash
-git clone https://github.com/wan-huiyan/claude-ecosystem-hygiene.git /tmp/ceh
-cp -r /tmp/ceh/plugins/ecosystem-audit ~/.claude/skills/
-cp -r /tmp/ceh/plugins/context-police ~/.claude/skills/
-cp -r /tmp/ceh/plugins/ab-harness ~/.claude/skills/
-cp -r /tmp/ceh/plugins/memory-hygiene ~/.claude/skills/
-cp -r /tmp/ceh/plugins/doc-freshness-reverse-lint ~/.claude/skills/
-cp -r /tmp/ceh/plugins/test-effectiveness-auditor ~/.claude/skills/
-cp -r /tmp/ceh/plugins/repo-hygiene ~/.claude/skills/
-cp -r /tmp/ceh/plugins/skill-portfolio-repo-placement-scan ~/.claude/skills/
-cp -r /tmp/ceh/plugins/claude-plugin-repo-ci-release ~/.claude/skills/
+git clone --depth 1 https://github.com/wan-huiyan/claude-ecosystem-hygiene.git /tmp/claude-ecosystem-hygiene
+mkdir -p ~/.claude/skills
+cp -R /tmp/claude-ecosystem-hygiene/plugins/ecosystem-audit ~/.claude/skills/ecosystem-audit
+cp -R /tmp/claude-ecosystem-hygiene/plugins/ab-harness ~/.claude/skills/ab-harness
+cp -R /tmp/claude-ecosystem-hygiene/plugins/doc-freshness-reverse-lint ~/.claude/skills/doc-freshness-reverse-lint
+cp -R /tmp/claude-ecosystem-hygiene/plugins/repo-hygiene ~/.claude/skills/repo-hygiene
+cp -R /tmp/claude-ecosystem-hygiene/plugins/green-gate-never-examined-the-case ~/.claude/skills/green-gate-never-examined-the-case
+cp -R /tmp/claude-ecosystem-hygiene/plugins/skill-portfolio-repo-placement-scan ~/.claude/skills/skill-portfolio-repo-placement-scan
+cp -R /tmp/claude-ecosystem-hygiene/plugins/claude-plugin-repo-ci-release ~/.claude/skills/claude-plugin-repo-ci-release
+```
+
+The other three come from their own repos:
+
+```bash
+mkdir -p ~/.claude/skills
+git clone --depth 1 https://github.com/wan-huiyan/context-police.git /tmp/context-police
+cp -R /tmp/context-police/plugins/context-police/skills/context-police ~/.claude/skills/context-police
+git clone --depth 1 https://github.com/wan-huiyan/memory-hygiene.git /tmp/memory-hygiene
+cp -R /tmp/memory-hygiene/plugins/memory-hygiene ~/.claude/skills/memory-hygiene
+git clone --depth 1 https://github.com/wan-huiyan/test-effectiveness-auditor.git /tmp/test-effectiveness-auditor
+cp -R /tmp/test-effectiveness-auditor/plugins/test-effectiveness-auditor ~/.claude/skills/test-effectiveness-auditor
 ```
 
 > **`doc-freshness-reverse-lint` needs a hook** to trigger automatically. After
@@ -116,15 +132,6 @@ cp -r /tmp/ceh/plugins/claude-plugin-repo-ci-release ~/.claude/skills/
 > `~/.claude/skills/…`, so a hardcoded `~/.claude/skills/` path makes the hook
 > fail silently. Without the hook, it still runs on demand via the weekly audit
 > script — you just lose the event-driven surfacing.
-
-> **Note:** `memory-hygiene` is also available as a standalone repo at
-> [`wan-huiyan/memory-hygiene`](https://github.com/wan-huiyan/memory-hygiene),
-> `test-effectiveness-auditor` is also available standalone at
-> [`wan-huiyan/test-effectiveness-auditor`](https://github.com/wan-huiyan/test-effectiveness-auditor),
-> and `context-police` is also available standalone at
-> [`wan-huiyan/context-police`](https://github.com/wan-huiyan/context-police).
-> Installing from either source yields the same skill. Use this bundle if you want them
-> alongside the audit and A/B harness; use the standalone repos if you only want one.
 
 ## How They Fit Together
 
@@ -257,9 +264,9 @@ Every repo in this family depends on Claude Code internals — transcript JSONL 
 <summary>What this bundle guarantees</summary>
 
 - [x] **No client data in any published artifact.** All examples use synthetic SaaS/retail domain names.
-- [x] **Canonical plugin layout.** `marketplace.json` in `.claude-plugin/`, plugin manifests in `plugins/<name>/.claude-plugin/plugin.json`, source paths start with `./plugins/`.
+- [x] **Canonical plugin layout.** `marketplace.json` in `.claude-plugin/`, plugin manifests in `plugins/<name>/.claude-plugin/plugin.json`, source paths start with `./plugins/`, except the three plugins fetched from their own repos (`git-subdir`).
 - [x] **Per-plugin version tracking.** Each plugin has independent `version` in `plugin.json` and marketplace entry.
-- [x] **Every skill description fits the skill-listing cap.** CI runs `.github/scripts/check_skill_descriptions.py` (vendored from [`context-police`](https://github.com/wan-huiyan/context-police)) — over `skillListingMaxDescChars` (1536) the harness keeps `full[:1535]` and appends an ellipsis, so every trigger phrase past the cut is silently dead. The same check runs *before* each `sync-*.yml` workflow pushes, so an upstream regression is blocked rather than reported. **Necessary, not sufficient:** under the cap means *not truncated*, not *guaranteed visible* — `skillListingBudgetFraction` (1% of context) is shared across every installed skill and collapses descriptions to bare names by usage rank when the whole listing is over budget.
+- [x] **Every skill description fits the skill-listing cap.** CI runs `.github/scripts/check_skill_descriptions.py` (vendored from [`context-police`](https://github.com/wan-huiyan/context-police)) — over `skillListingMaxDescChars` (1536) the harness keeps `full[:1535]` and appends an ellipsis, so every trigger phrase past the cut is silently dead. It covers the skills kept in this repo, not the three fetched from their own repos. **Necessary, not sufficient:** under the cap means *not truncated*, not *guaranteed visible* — `skillListingBudgetFraction` (1% of context) is shared across every installed skill and collapses descriptions to bare names by usage rank when the whole listing is over budget.
 - [x] **MIT licensed.** Free to fork, modify, and redistribute.
 - [x] **Published thresholds are cited.** Cowan, Liu et al., and platform limits link to sources. Heuristics are labeled as such.
 - [x] **HTML report is self-contained.** No external CDN dependencies, works offline after initial font load.
@@ -268,6 +275,8 @@ Every repo in this family depends on Claude Code internals — transcript JSONL 
 </details>
 
 ## Version History
+
+- **v1.13.0** (2026-12-23) — `memory-hygiene`, `context-police` and `test-effectiveness-auditor` are no longer copied into this repo. The marketplace now points at their own repos, under the same plugin names, so existing installs keep working. The three weekly copy workflows are removed. `ab-harness` 1.2.1 adds a free check of what `--safe-mode`, `--bare` and an empty config folder each remove. `ecosystem-audit` 1.2.4 drops pointers to ab-harness sections that do not exist. `repo-hygiene` 1.2.1 replaces example figures with placeholders.
 
 - **v1.12.0** (2026-08-12) — **The release workflow's `paths: ['VERSION']` filter is gone, and a gate now asserts that a release was actually cut.** v1.11.0 recorded this repo as carrying instance 5 of `green-gate-never-examined-the-case` and left the fix out; this is the fix. **The cost here was and remains nil, re-verified rather than inherited:** `309d720` (2026-05-29) introduced `VERSION` and `release.yml` in the *same* commit at `VERSION=1.7.0`, and all nine values VERSION has held since have a release — git tags likewise start at `v1.7.0`, so there are no orphan tags either. **Why remove a filter that has cost nothing:** (1) it converts any *transient* miss into a permanent one, which is the general form of the upstream v1.13.0 bug rather than a special case — filtered, the job's only retry is the next change to `VERSION`, by which time `VERSION` holds a different value and the skipped one can never be cut; unfiltered, every later push to `main` re-attempts it, so a run lost to a token blip or a runner outage self-heals. (2) **The guard that caught it upstream does not exist here.** `validate_plugins.py`'s VERSION drift guard only compares `VERSION` against a plugin version in a *single-plugin* repo (its rule 7); this bundle ships ten plugins, so a commit bumping the manifests and this changelog while leaving `VERSION` behind produces **no red guard at all** — not even the belated signal that fired upstream on `43f4d62`. **New gate:** `.github/scripts/check_release_parity.py`, vendored byte-identical from [`agent-traffic-control`](https://github.com/wan-huiyan/agent-traffic-control) `0b9ac0a` (upstream v1.23.1, sha256 `9afdae47…`) behind the usual `--8<--` markers, wired into `ci.yml` and **`fetch-depth: 0` added to the checkout it depends on** — without it `git log --follow VERSION` sees one commit and the VERSION half of the gate's union contributes nothing while staying green (measured upstream at 26 claimed versions on the runner against 28 locally). It unions VERSION history with this changelog because **neither source alone** sees the failure it was written for. Baselined in `.release-parity-accepted`: seven accepted holes, `v1.0.0`–`v1.6.0`, every one dated 2026-04-16 to 2026-04-25 and therefore before `309d720`. Deliberately **not** copied from upstream's baseline is its "cause unestablished" wording — there, `release.yml` demonstrably existed for three of its holes and the misses are unexplained; here the workflow's own introducing commit set `VERSION=1.7.0` and `v1.7.0` has a release, so no such window exists and a borrowed reason would have been a confident wrong note. **The gate was made to fail on purpose before it shipped** — injecting a changelog bullet for an unreleased `v1.99.0` took it 0 → 1 with the version named, and removing it took it back to 0; the transcript is in the PR. (Written without the bold markers on purpose — the gate's entry regex is line-anchored so a mid-sentence mention cannot match it, but a bullet-shaped one could if this paragraph were ever reflowed.) **Known limit, recorded in the vendoring note:** the changelog half needs an exactly-`## Version history` heading *and* `- **vX.Y.Z**` bullets, so a table, an emoji heading or a per-component changelog silently parses to zero entries. Measured across eleven repos, five read zero — which is why this file lands here, where the README satisfies both conditions and 16 entries are read, and **not** in the sibling repos that share the workflow bug. Tracked as [`agent-traffic-control#41`](https://github.com/wan-huiyan/agent-traffic-control/issues/41). No skill description changed; the listing total is unchanged.
 

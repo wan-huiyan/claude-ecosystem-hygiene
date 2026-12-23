@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "claude-ecosystem-hygiene",
-  "description": "Nine complementary skills for auditing, measuring, and maintaining Claude Code ecosystem health and project test quality. Audit \u2192 measure (Claude stack + project tests) \u2192 clean \u2192 stay consistent: identify HOT vs DORMANT artifacts, measure whether the HOT ones actually improve outcomes, measure whether your project's automated tests actually catch bugs, prune what doesn't pull its weight, and keep project docs in sync with the lessons that supersede them.",
+  "description": "Ten complementary skills for auditing, measuring, and maintaining Claude Code ecosystem health and project test quality. Audit \u2192 measure (Claude stack + project tests) \u2192 clean \u2192 stay consistent: identify HOT vs DORMANT artifacts, measure whether the HOT ones actually improve outcomes, measure whether your project's automated tests actually catch bugs, prune what doesn't pull its weight, and keep project docs in sync with the lessons that supersede them.",
   "owner": {
     "name": "wan-huiyan",
     "url": "https://github.com/wan-huiyan"
@@ -21,9 +21,12 @@
     },
     {
       "name": "context-police",
-      "source": "./plugins/context-police",
-      "description": "Patrol the context budget: measure the skills/agents catalog token cost (injected every turn + into every subagent), trim it per-project (skillOverrides) or globally (disable-model-invocation), emit an interactive HTML recap, and curate episodic lessons out of the always-on catalog by description intent. The retrieval-hook-as-replacement idea was tested to ground and killed by a base-rate wall. Bundled from wan-huiyan/context-police.",
-      "version": "2.4.0"
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/wan-huiyan/context-police.git",
+        "path": "plugins/context-police"
+      },
+      "description": "Patrol the context budget: measure the skills/agents catalog token cost (injected every turn + into every subagent), trim it per-project (skillOverrides) or globally (disable-model-invocation), emit an interactive HTML recap, and curate episodic lessons out of the always-on catalog by description intent. The retrieval-hook-as-replacement idea was tested to ground and killed by a base-rate wall. Bundled from wan-huiyan/context-police."
     },
     {
       "name": "doc-freshness-reverse-lint",
@@ -45,9 +48,12 @@
     },
     {
       "name": "memory-hygiene",
-      "source": "./plugins/memory-hygiene",
-      "description": "Audit and clean up Claude Code's persistent memory system \u2014 MEMORY.md, memory topic files, lessons, axioms, phase templates, ADRs, and the project docs/ taxonomy. v3.3 defines the canonical 7-bucket docs/ taxonomy session-handoff dispatches to and adds label-table integrity audit.",
-      "version": "3.5.0"
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/wan-huiyan/memory-hygiene.git",
+        "path": "plugins/memory-hygiene"
+      },
+      "description": "Audit and clean up Claude Code's persistent memory system \u2014 MEMORY.md, memory topic files, lessons, axioms, phase templates, ADRs, and the project docs/ taxonomy. v3.3 defines the canonical 7-bucket docs/ taxonomy session-handoff dispatches to and adds label-table integrity audit."
     },
     {
       "name": "repo-hygiene",
@@ -63,9 +69,12 @@
     },
     {
       "name": "test-effectiveness-auditor",
-      "source": "./plugins/test-effectiveness-auditor",
-      "description": "Quantitatively measure how effective a project's automated test suite is at catching real bugs, by replaying historical incidents at pre-fix commits and classifying CI failure history. Sibling 'measure' tool to ab-harness \u2014 ab-harness measures whether your Claude Code stack improves outcomes, this measures whether your project's tests do. Bundled from wan-huiyan/test-effectiveness-auditor.",
-      "version": "1.0.0"
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/wan-huiyan/test-effectiveness-auditor.git",
+        "path": "plugins/test-effectiveness-auditor"
+      },
+      "description": "Quantitatively measure how effective a project's automated test suite is at catching real bugs, by replaying historical incidents at pre-fix commits and classifying CI failure history. Sibling 'measure' tool to ab-harness \u2014 ab-harness measures whether your Claude Code stack improves outcomes, this measures whether your project's tests do. Bundled from wan-huiyan/test-effectiveness-auditor."
     }
   ]
 }
