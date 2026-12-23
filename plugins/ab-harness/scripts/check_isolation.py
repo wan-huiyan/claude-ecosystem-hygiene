@@ -6,7 +6,8 @@ small local server that stands in for the API, and records what the CLI sends.
 No login, no network, no cost.
 
 Usage:  python3 check_isolation.py
-Exit 0 every mode was checked; exit 2 something could not be checked.
+Exit 0 every mode was checked; exit 2 something could not be checked. A part that the
+full setup itself did not send is shown as "?": its absence elsewhere proves nothing.
 """
 import json
 import os
@@ -112,6 +113,7 @@ def main():
     server = ThreadingHTTPServer(("127.0.0.1", 0), Stub)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     unchecked = 0
+    unseen = set()
     with tempfile.TemporaryDirectory(prefix="isolation-") as tmp:
         root = pathlib.Path(tmp).resolve()
         cfg, project, hook = build(root)
@@ -143,13 +145,21 @@ def main():
             if not SENT:
                 print(f"| {label} | could not check: no request arrived |")
                 unchecked += 1
+                if label == "full setup":
+                    unseen = set(range(len(names)))
                 continue
             sent = "".join(SENT)
             cells = ["sent" if mark in sent else "-" for _, mark in PARTS]
             cells.append("ran" if hook.exists() else "-")
+            if label == "full setup":
+                unseen = {i for i, cell in enumerate(cells) if cell == "-"}
+            cells = ["?" if i in unseen else cell for i, cell in enumerate(cells)]
             print(f"| {label} | " + " | ".join(cells) + " |")
     server.shutdown()
-    return 2 if unchecked else 0
+    if unseen:
+        print("\ncould not check: the full setup did not show "
+              + ", ".join(names[i] for i in sorted(unseen)))
+    return 2 if unchecked or unseen else 0
 
 
 if __name__ == "__main__":
