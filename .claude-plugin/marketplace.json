@@ -74,7 +74,7 @@
         "url": "https://github.com/wan-huiyan/test-effectiveness-auditor.git",
         "path": "plugins/test-effectiveness-auditor"
       },
-      "description": "Quantitatively measure how effective a project's automated test suite is at catching real bugs, by replaying historical incidents at pre-fix commits and classifying CI failure history. Sibling 'measure' tool to ab-harness \u2014 ab-harness measures whether your Claude Code stack improves outcomes, this measures whether your project's tests do. Bundled from wan-huiyan/test-effectiveness-auditor."
+      "description": "Would today's tests catch an old bug if it came back? Undoes the production part of past fixes on current code, runs the suite, and reports caught, missed or could-not-apply; also reviews CI failure history. Installed from wan-huiyan/test-effectiveness-auditor."
     }
   ]
 }
