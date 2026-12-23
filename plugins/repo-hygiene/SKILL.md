@@ -194,10 +194,10 @@ git diff --name-only | grep -E '(FINDINGS|ANALYSIS|README)' || echo "WARNING: in
 grep -rni 'clientname\|CompanyName\|internal-project-id' --include='*.md' --include='*.py' .
 
 # Check for internal infrastructure
-grep -rn 'swordfish\|bigquery.*project\|@company.com' .
+grep -rn 'internal-codename\|bigquery.*project\|@company.com' .
 
 # Check for specific amounts that could identify an engagement
-grep -rn '£297K\|£206K\|\$1.2M' --include='*.md' .
+grep -rn '£123K\|£456K\|\$1.2M' --include='*.md' .
 ```
 
 **Sanitization rules:**
