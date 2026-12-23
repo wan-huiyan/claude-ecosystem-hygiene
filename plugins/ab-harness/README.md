@@ -107,19 +107,26 @@ Or copy directly:
 
 ```bash
 git clone https://github.com/wan-huiyan/claude-ecosystem-hygiene.git /tmp/ceh
-cp -r /tmp/ceh/plugins/ab-harness ~/.claude/skills/
+mkdir -p ~/.claude/skills && cp -R /tmp/ceh/plugins/ab-harness ~/.claude/skills/ab-harness
 ```
 
 ## Source of truth
 
-**This directory in the marketplace is canonical for this plugin.** Unlike
-`memory-hygiene` (which auto-syncs from its own upstream repo), the A/B harness
-has no separate upstream — edit here and push here. No cross-repo sync job is
-needed.
+**This directory in the marketplace is canonical for this plugin.** It has no
+separate home repo: edit here and push here.
 
 ## Quickstart
 
-**Step 1 — verify the clean-env mechanism before spending a cent:**
+**Step 1 — verify the clean-env mechanism before spending a cent.**
+
+The free check needs no login. It shows what each switch removes on your version
+([output on 2.1.339](examples/isolation_check_output.md)):
+
+```bash
+python3 scripts/check_isolation.py
+```
+
+Then confirm it on your own setup (this one costs a request):
 
 ```bash
 mkdir -p /tmp/claude-empty

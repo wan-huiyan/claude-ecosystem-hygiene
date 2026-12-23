@@ -20,6 +20,8 @@ jobs:
           fetch-depth: 0
       - name: Validate marketplace + plugin structure
         run: python3 .github/scripts/validate_plugins.py
+      - name: Test the structure validator
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py'
       - name: Gate SKILL.md descriptions against the skill-listing cap
         # Over 1536 chars the harness keeps full[:1535] + an ellipsis, so every
         # trigger phrase past the cut is silently dead. Exit 1 = at least one

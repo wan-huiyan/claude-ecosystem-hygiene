@@ -11,7 +11,7 @@ description: |
   with multiple contributors working on parallel branches. Also covers reviewing/auditing
   a published plugin/skill repo: probe live CI + run the repo's own tests before eyeballing
   files ("review if this repo needs updating", "is this repo up to date?", "audit my plugin repo").
-version: 1.2.0
+version: 1.2.1
 ---
 
 # Repo Hygiene
@@ -172,7 +172,7 @@ gh pr comment <number> --body "## Test Results ..."
 ### 6. Internal Doc Consistency
 
 **The problem:** You reframe claims in client deliverables (e.g., change the headline from
-"p=0.039, significant" to "80-90% probability, exploratory") but forget to update the
+"statistically significant" to "likely, exploratory") but forget to update the
 internal reference document. An auditor or new team member reads the internal doc first
 and sees the old framing. Now the reframing looks cosmetic.
 
@@ -237,14 +237,15 @@ If any section has output, fix it before creating the PR.
 
 **The problem:** After updating analysis results, some deliverables get updated but
 others don't. The file updated LAST is most likely to be stale. In one project, the
-report was correct but the deck still showed old p-values (0.21 vs 0.190), wrong CIs,
-and stale probability (84% vs 95%) — 3 sessions after the numbers changed.
+report was correct but the deck still showed old p-values, wrong confidence intervals
+and a stale probability — 3 sessions after the numbers changed.
 
 **After any batch of number changes:**
 
 ```bash
 # Grep every key number across all deliverables
-for num in "p=0.047" "p=0.190" "12/12" "£176K" "£120" "£276K" "Four methods"; do
+# Replace these with your own headline figures
+for num in "p=0.0XX" "N/N" "£XXXK" "Four methods"; do
   echo "=== $num ===" && grep -rn "$num" deliverables/ ANALYSIS_FINDINGS.md
 done
 ```
