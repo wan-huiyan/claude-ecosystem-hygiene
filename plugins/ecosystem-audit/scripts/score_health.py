@@ -7,6 +7,9 @@ Usage:
 Input format: JSON with counts per category.
 Output: health scores 0-100 for radar chart axes.
 
+Five areas: memory, handoffs, adrs, docs, worktrees. Skills are not scored (v1.3.0):
+Claude Code's /skill-doctor reports their use.
+
 v1.2.0 additions:
   - layers[]           T1 promotion evidence check (Change A)
   - skill_layers[]     correctness-vs-latency annotation (Change B)
@@ -19,10 +22,6 @@ from pathlib import Path
 # Δ vs no-op cell must exceed this many SEs to count as A/B evidence for T1.
 # Grounded in v3 layered ablation: single-layer Δ ≤ +27pp is statistical fog at n=15.
 AB_EVIDENCE_SE_THRESHOLD = 1.0
-
-def score_skills(active: int, total: int) -> float:
-    """Simple utilization rate."""
-    return round(100 * active / total, 1) if total else 100.0
 
 def score_memory(memory_lines_max: int, frontmatter_pct: float,
                  axioms_count: int, stale_pct: float, compress_backlog: int) -> float:
@@ -159,9 +158,6 @@ def main():
     data = json.loads(Path(inp).read_text())
 
     scores = {
-        "skills": score_skills(
-            data.get("skills_active", 0), data.get("skills_total", 1)
-        ),
         "memory": score_memory(
             data.get("memory_max_lines", 40),
             data.get("frontmatter_pct", 100),

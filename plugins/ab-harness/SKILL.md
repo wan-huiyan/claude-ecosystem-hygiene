@@ -5,14 +5,14 @@ description: |
   ~/.claude setup (memories, lessons, axioms, skills, hooks, plugins) actually helps
   on real tasks vs. a blank-canvas env. Use when: (1) User wants to "prove my setup
   works" or "quantify setup impact" to colleagues; (2) User asks "is my setup actually
-  helping" beyond what ecosystem-audit's reference-count scan can show; (3) A
+  helping" beyond what /skill-doctor's use counts can show; (3) A
   project has the counterfactual measurement step of an audit → measure → clean
   pipeline queued. Covers the clean-env mechanism (CLAUDE_CONFIG_DIR), what it does
   and doesn't isolate, fair-comparison knobs (model pinning, permission mode, stdin),
   how to mine num_turns/tool_calls/pitfall-hits from the resulting JSONL transcripts,
   and the honest caveats any n=3 harness report must declare.
 author: wan-huiyan (Claude-assisted, from 2026-04-21 binary A/B session; layered-ablation extensions 2026-04-23)
-version: 1.2.1
+version: 1.2.2
 date: 2026-04-23
 ---
 
@@ -22,7 +22,7 @@ date: 2026-04-23
 
 The user wants to quantify whether their accumulated `~/.claude/` setup (axioms,
 lessons, skills, plugins, hooks, auto-memory) *actually helps* on representative
-tasks, not just whether artifacts get referenced (that's `ecosystem-audit`'s job).
+tasks, not just whether artifacts get used (`/skill-doctor` already counts skill use).
 
 Naive attempts fail because:
 - The default Claude Code run pulls the full `~/.claude` context. There are several
@@ -35,7 +35,7 @@ Naive attempts fail because:
 
 ## Context / Trigger Conditions
 
-- User has completed the `ecosystem-audit` scan (utilization %) and wants the
+- User has seen which skills get used (`/skill-doctor`) and wants the
   **counterfactual** number next ("setup saved X turns / prevented Y pitfalls").
 - User says "I want to show colleagues my setup works," "quantify the setup,"
   "A/B test my Claude setup," "replay a task without my memory."
@@ -97,10 +97,11 @@ Expected diff vs a normal run (same probe, no env var):
 ### Step 2 — Pick tasks that actually test the setup
 
 Pitfall: picking random tasks dilutes the signal. Pitfall-prevention effects show up
-only on tasks where the setup has **documented guidance for a specific trap**. Use
-the `ecosystem-audit` output:
+only on tasks where the setup has **documented guidance for a specific trap**. Start from
+what gets used:
 
-1. List HOT artifacts (top 20% by ref count).
+1. List the HOT artifacts: the skills `/skill-doctor` shows as used most, and the memory and
+   doc files your session logs show being read.
 2. For each, find the **failure mode** it was written to prevent. Check commit
    messages, associated ADRs, the "Why this exists" section.
 3. Construct a task prompt that would *naturally* hit that failure mode. Good
@@ -442,17 +443,14 @@ already_done() {
 - **Project-layer isolation** (advanced): for a truly clean run, `git stash` the
   in-repo `docs/` and `MEMORY.md`, run the clean cell, then `git stash pop`. Only
   do this if the claimed A/B result depends on it — usually not worth the risk.
-- **Integrates with `ecosystem-audit`:** that skill tells you *which* artifacts
-  are HOT (getting referenced). This harness tells you whether those references
-  *translate into better answers*. The two together are the full utility story.
+- **Pairs with `/skill-doctor`:** that built-in command tells you *which* skills get
+  used. This harness tells you whether that use *translates into better answers*.
 
 ## References
 
 - Claude Code CLI `--output-format json` shape — inspect any `tN_*.json` for keys
 - Session JSONL format — `~/.claude/projects/<slug>/<session_id>.jsonl`, one JSON
   object per line, `.message.content[].type` ∈ {`text`, `tool_use`, `tool_result`}
-- `ecosystem-audit` skill (sibling plugin in this marketplace) — companion
-  utilization-scan skill, sits upstream of this harness in the audit → measure → clean
-  pipeline
+- `/skill-doctor` (built into Claude Code): skill use and cost, the step before this one
 - Example run artifacts (sanitized): [`examples/binary_ab_example.md`](examples/binary_ab_example.md)
   and [`examples/layered_ablation_example.md`](examples/layered_ablation_example.md)

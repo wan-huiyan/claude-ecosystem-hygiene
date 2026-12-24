@@ -1,5 +1,5 @@
 ---
-name: claude-plugin-repo-ci-release
+name: plugin-repo-ci-release
 description: >
   Wire up CI validation and automatic release-cutting for a Claude Code plugin or
   marketplace repo (a repo with a `.claude-plugin/marketplace.json` and `plugins/*`).
@@ -18,7 +18,7 @@ description: >
   `marketplace.json` from scratch, a one-off manual release, or debugging an unrelated
   failing GitHub Action — those are not Claude-Code-plugin-repo CI/release setup.
 author: wan-huiyan
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Claude Plugin Repo CI + Release Automation
@@ -26,7 +26,8 @@ version: 1.0.0
 Claude Code plugin/marketplace repos rot in two predictable ways, and this skill
 installs the two small guards that stop both:
 
-1. **No CI.** A typo in `marketplace.json`, a plugin dir whose `plugin.json` `name`
+1. **No CI.** A typo in `marketplace.json`, a plugin name that `claude plugin validate`
+   reserves (anything starting `claude-` or `anthropic-`), a plugin dir whose `plugin.json` `name`
    doesn't match its folder, an orphaned plugin not registered in the marketplace, or
    a `SKILL.md` whose frontmatter `name:` disagrees with its directory — any of these
    silently breaks plugin installation, and nobody notices until a user tries to

@@ -10,7 +10,7 @@ description: |
   purpose once, and check what the failure already cost before clearing it. NOT for
   measuring an existing suite's catch rate (test-effectiveness-auditor) or flaky tests.
 author: Claude Code
-version: 1.0.0
+version: 1.0.1
 date: 2026-08-11
 ---
 
@@ -197,4 +197,4 @@ cost was checked, and it was nil. That is a result, not a reason to skip the che
   history; this one is about a single check that cannot fail on its own case.
 - `doc-freshness-reverse-lint` — stale normative guidance, i.e. a *rule* that no longer
   matches reality, rather than a *check* that never examined it.
-- `claude-plugin-repo-ci-release` — the release-workflow mechanics behind instance 5.
+- `plugin-repo-ci-release` — the release-workflow mechanics behind instance 5.
