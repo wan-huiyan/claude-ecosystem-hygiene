@@ -179,9 +179,9 @@ Thresholds in *italic* are practitioner heuristics — adjust for your domain.
 Two siblings are load-bearing, not just adjacent:
 
 - **[session-handoff](https://github.com/wan-huiyan/session-handoff)** — The capture end of the pipeline, and a two-way dependency of this bundle. It doesn't just create the handoff docs that `ecosystem-audit` classifies: session-handoff **Phase 4 invokes `doc-freshness-reverse-lint`** at end-of-session (step 24 runs `reverse_lint.py` on every memory file touched; step 24b runs the skill-freshness audit when a SKILL.md was edited — that script ships with **session-handoff itself**, not with this bundle, so step 24b works normally; this bundle simply does not implement the equivalent mechanism 3), and **`memory-hygiene` v3.3 is the source-of-truth for the 7-bucket `docs/` taxonomy that session-handoff dispatches output into** (§1j) — while memory-hygiene in turn **invokes session-handoff's `label_audit.py`** for label-table integrity (§1i). Both directions degrade gracefully when the other side isn't installed, but you get the full loop only with both.
-- **[token-torch](https://github.com/wan-huiyan/token-torch)** — The measurement node: a local usage/cost dashboard that parses the same session JSONLs and **quantifies whether the hygiene pays off** — per-turn catalog overhead, subagent fan-out cost, cache-read vs fresh-input token split. It already consumes `context-police`'s output, so a curation pass shows up as a measurable before/after drop in the dashboard rather than a vibe.
+- **[token-torch](https://github.com/wan-huiyan/token-torch)** — A command that reads the same session logs and shows what each merged pull request cost at list prices. It does not measure catalog overhead; for that, use the count `context-police` prints before and after a clean-up.
 
-**Pipeline:** `session-handoff` captures each session's output into the canonical `docs/` taxonomy → `memory-hygiene` prunes the persistent knowledge that accumulates there → `context-police` curates the always-injected skills catalog down to what earns its tokens → `token-torch` measures the impact, closing the loop with numbers.
+**Pipeline:** `session-handoff` captures each session's output into the canonical `docs/` taxonomy → `memory-hygiene` prunes the persistent knowledge that accumulates there → `context-police` curates the always-injected skills catalog down to what earns its tokens → `token-torch` shows what the merged work cost.
 
 Adjacent tooling:
 
@@ -210,6 +210,7 @@ Every repo in this family depends on Claude Code internals — transcript JSONL 
 
 ## Version History
 
+- **v1.14.2** (2026-12-24) — Shorter descriptions for the five plugins kept here: 5,745 to 3,589 characters, which every session loads. The quoted trigger phrases are all still there. `ab-harness` 1.2.3, `doc-freshness-reverse-lint` 1.4.1, `ecosystem-audit` 1.3.1, `green-gate-never-examined-the-case` 1.0.2, `plugin-repo-ci-release` 1.1.2.
 - **v1.14.1** (2026-12-24) — `plugin-repo-ci-release` 1.1.1 stages the files it adds by name instead of `git add -A`, which could publish stray files.
 - **v1.14.0** (2026-12-24) — The setup checks are the product: `ab-harness`, `ecosystem-audit`, `doc-freshness-reverse-lint`, `context-police` and `memory-hygiene`. `ecosystem-audit` 1.3.0 leaves skill use and cost to Claude Code's `/skill-doctor` and `/doctor`, and its example report is updated for the five areas. `claude-plugin-repo-ci-release` is renamed to `plugin-repo-ci-release` (1.1.0), whose validator now rejects reserved plugin names. `repo-hygiene` and `skill-portfolio-repo-placement-scan` are moved to `archive/`; placement lives on in `agent-review-panel`. `ab-harness` 1.2.2 takes use counts from `/skill-doctor`.
 

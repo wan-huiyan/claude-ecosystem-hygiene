@@ -11,13 +11,13 @@
       "name": "ab-harness",
       "source": "./plugins/ab-harness",
       "description": "Counterfactual A/B + layered-ablation harness for Claude Code setup. Measures whether your ~/.claude/ stack actually improves task outcomes. Heavyweight ($10\u2013$80 per run, 30min\u20133hrs). Pairs with the built-in /skill-doctor (which skills get used) and memory-hygiene (prune what the harness shows adds no value).",
-      "version": "1.2.2"
+      "version": "1.2.3"
     },
     {
       "name": "plugin-repo-ci-release",
       "source": "./plugins/plugin-repo-ci-release",
       "description": "Wire up CI validation + automatic release-cutting for a Claude Code plugin/marketplace repo: a structure validator on every PR/push and a release-on-version-bump job, plus the bundled validator script and workflow templates. Use when a plugin repo has no CI or its GitHub Releases drift behind the shipped version.",
-      "version": "1.1.1"
+      "version": "1.1.2"
     },
     {
       "name": "context-police",
@@ -32,19 +32,19 @@
       "name": "doc-freshness-reverse-lint",
       "source": "./plugins/doc-freshness-reverse-lint",
       "description": "Detect stale normative guidance in project docs/ after a correction lands in lessons.md / axioms.md / feedback_*.md. Event-driven PostToolUse hook + weekly cron audit. Also audits ~/.claude/skills/ for expired last_verified frontmatter (axiom #21). Invoked by session-handoff Phase 4. Lists file:line candidate stale claims \u2014 never auto-edits.",
-      "version": "1.4.0"
+      "version": "1.4.1"
     },
     {
       "name": "ecosystem-audit",
       "source": "./plugins/ecosystem-audit",
       "description": "Audit of a Claude Code setup and project docs: memory, handoffs, ADRs, worktrees, and skill overlaps and triggering. Points to the built-in /skill-doctor and /doctor for skill use and cost. Produces an interactive HTML report with radar chart.",
-      "version": "1.3.0"
+      "version": "1.3.1"
     },
     {
       "name": "green-gate-never-examined-the-case",
       "source": "./plugins/green-gate-never-examined-the-case",
       "description": "A check reported clean without examining the case it exists for \u2014 \"green\" meant \"nothing ran\". Use when about to trust a gate, test or CI step you have never watched fail; when a guard is green but the bug it guards shipped anyway; when a check passes on a shallow clone, a disabled object, a malformed input or an empty result; or when a gate fires and you are about to satisfy it without asking what the wrong state already cost. Five measured mechanisms and a review checklist. The test: make it fail on purpose once, and check what the failure already cost before clearing it. NOT for measuring an existing suite's catch rate (test-effectiveness-auditor) or flaky tests.",
-      "version": "1.0.1"
+      "version": "1.0.2"
     },
     {
       "name": "memory-hygiene",

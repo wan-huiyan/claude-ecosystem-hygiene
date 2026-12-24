@@ -6,12 +6,9 @@ Vendored from wan-huiyan/context-police, scripts/check_skill_descriptions.py.
 Do not edit locally -- fix it upstream and re-vendor, so every repo's gate agrees.
 
 PROVENANCE, exactly:
-    upstream commit  c413fd4  (on context-police main)
-    upstream version 2.3.0    -- a plugin.json/marketplace version, NOT a git tag.
-                                 Upstream's newest tag is v2.0.0; there is no v2.x.y tag
-                                 for any of 2.2.0 / 2.2.1 / 2.2.2 / 2.3.0.
-    upstream sha256  f72dcfabcca18c6936153c6d5c117f0f982ae649ea468b11a52d2b57e99d079c
-    re-vendored      2026-08-05
+    upstream version 2.6.1    -- the plugin.json/marketplace version.
+    upstream sha256  02f38b1355b613fcb965b1cec9ec14981107a8f89b256772012ee8294668c310
+    re-vendored      2026-12-24
 
     This file is byte-identical to that upstream revision apart from this note, which
     sits between the --8<-- markers so a parity test can strip it and hash the rest.
@@ -19,6 +16,10 @@ PROVENANCE, exactly:
     "not a stale fork" that asserted find_wrap_corruption/compare_descriptions/
     `MAX_DESC_CHARS - 1)` were present stayed GREEN on a copy that genuinely was one,
     because the drift was inside a function whose name never changed.
+
+WHAT CHANGED IN v2.6.1:
+    A value that starts on the line below its key (`description:` then an indented,
+    often quoted, string) was read as empty, so the gate passed it unread.
 
 WHAT CHANGED IN v2.3.0 (from v2.2.1, commit eedad0f):
     1. Wrap corruption is now scored over EVERY skill, disabled included, and fails the
@@ -40,20 +41,6 @@ WHAT CHANGED IN v2.3.0 (from v2.2.1, commit eedad0f):
 
     The cap arithmetic has not changed since v2.2.0: `desc_chars - (MAX_DESC_CHARS - 1)`.
     No "N chars discarded" figure moves.
-
-TWO COPIES LIVE IN THIS REPO, read before you re-vendor:
-    Upstream keeps the canonical script at scripts/check_skill_descriptions.py AND ships
-    a copy inside the skill itself, at plugins/context-police/skills/context-police/
-    scripts/. That nested skill dir is what .github/workflows/sync-context-police.yml
-    rsyncs into this repo's plugins/context-police/. So this repo can hold two copies:
-
-        .github/scripts/check_skill_descriptions.py                 <- this file, the CI gate
-        plugins/context-police/scripts/check_skill_descriptions.py  <- synced mirror
-
-    They are not the same file and nothing compares them: this one carries this header,
-    and the mirror is overwritten wholesale by every sync. Treat the mirror as upstream's
-    payload, not as a second source of truth, and re-vendor THIS file by hand from
-    upstream's scripts/ directory.
 --8<-- end vendoring note --8<--
 
 WHY THIS EXISTS
@@ -229,23 +216,27 @@ def _scalar(fm: str, key: str) -> str:
         joined = " ".join(p for p in body if p)
         return re.sub(r"\s+", " ", joined).strip()
 
-    if not head:
-        return ""
-
-    # Quoted scalar -- strip the matching pair only.
-    if len(head) >= 2 and head[0] == head[-1] and head[0] in ("'", '"'):
-        head = head[1:-1]
-
-    # Plain multi-line scalar: continuation lines are indented.
-    tail = []
+    # Plain or quoted scalar. Indented lines continue it, and it may start on the line
+    # below the key; reading that as empty would pass a description nobody looked at.
+    parts = [head] if head else []
+    quoted = head[:1] in ("'", '"')
     for line in fm[m.end():].splitlines()[1:]:
-        if not line.strip() or not line[:1].isspace():
-            break
-        tail.append(line.strip())
-    if tail:
-        head = head + " " + " ".join(tail)
+        if line.strip() and not line[:1].isspace():
+            break                          # dedented -> next key
+        if not line.strip():
+            if parts and not quoted:
+                break
+            continue
+        if not parts:
+            quoted = line.strip()[:1] in ("'", '"')
+        parts.append(line.strip())
+    value = " ".join(parts)
 
-    return re.sub(r"\s+", " ", head).strip()
+    # Strip the matching pair of quotes only, after the lines are joined.
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+        value = value[1:-1]
+
+    return re.sub(r"\s+", " ", value).strip()
 
 
 def extract_triggers(text: str) -> list[str]:

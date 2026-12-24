@@ -1,25 +1,20 @@
 ---
 name: ecosystem-audit
-version: 1.3.0
+version: 1.3.1
 updated: 2026-12-24
 description: >
-  ALWAYS use this skill when the user asks any question about their Claude Code setup, installed
-  skills, memory system, lessons, feedbacks, handoffs, worktrees, ADRs, docs, or ~/.claude
-  directory health. The go-to skill for introspecting the Claude Code environment. Trigger on:
-  (1) Skill inventory — "how many skills do I have", "which
-  skills am I using", "what's dormant", "which skills can I uninstall", "are there overlapping
-  skills"; (2) Cleanup and hygiene — "clean up my ecosystem", "audit my setup", "~/.claude feels
-  bloated", "monthly hygiene check", "what needs cleanup", "stale worktrees", "orphaned handoff
-  prompts", "give me a cleanup script"; (3) Diagnostic symptoms — "my memory system isn't
-  working", "lessons aren't being picked up", "skill is not triggering", "claude keeps
-  forgetting", "why is the wrong skill firing", "duplicate skill confusion"; (4) Health
-  dashboards — "show me a health dashboard", "utilization across skills/memory/handoffs",
-  "ecosystem health report", "regenerate my stale audit"; (5) Any mention of auditing persistent
-  artifacts, session logs, JSONL analysis, or cross-project memory files. Produces an HTML report
-  with P0/P1/P2 recommendations and a cleanup script. Skill use and cost come from the built-in
-  /skill-doctor and /doctor; this adds what they lack. Not schliff:doctor (per-skill quality) or
-  memory-hygiene (knowledge store). Use this proactively whenever the user describes ANY
-  ecosystem-level symptom, even if they don't explicitly ask for an "audit".
+  Audit a Claude Code setup: skills, memory, lessons, handoffs, worktrees, ADRs, docs, ~/.claude
+  health, session logs and cross-project memory files. ALWAYS use on any question or symptom about
+  these, even if no "audit" is asked for, such as: "how many skills do I have", "which skills am I
+  using", "what's dormant", "which skills can I uninstall", "are there overlapping skills", "clean
+  up my ecosystem", "audit my setup", "~/.claude feels bloated", "monthly hygiene check", "what
+  needs cleanup", "stale worktrees", "orphaned handoff prompts", "give me a cleanup script", "my
+  memory system isn't working", "lessons aren't being picked up", "skill is not triggering", "claude
+  keeps forgetting", "why is the wrong skill firing", "duplicate skill confusion", "show me a health
+  dashboard", "utilization across skills/memory/handoffs", "ecosystem health report", "regenerate my
+  stale audit". Writes an HTML report and a cleanup script; skill use and cost come from
+  /skill-doctor and /doctor. Not schliff:doctor (one skill's quality) or memory-hygiene (knowledge
+  store).
 ---
 
 # Ecosystem Audit

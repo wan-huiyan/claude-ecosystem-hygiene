@@ -1,24 +1,17 @@
 ---
 name: plugin-repo-ci-release
 description: >
-  Wire up CI validation and automatic release-cutting for a Claude Code plugin or
-  marketplace repo (a repo with a `.claude-plugin/marketplace.json` and `plugins/*`).
-  Adds two GitHub Actions — a structure validator that runs on every PR/push, and a
-  release-on-version-bump job that cuts a GitHub Release whenever a `VERSION` file
-  changes — plus the bundled validator script and workflow templates. Use this
-  WHENEVER a plugin/marketplace repo has no CI, when GitHub Releases have drifted
-  behind the shipped version (e.g. release says v2.0.0 but the skill is v3.3.0), when
-  the user says "set up CI for my plugin repo / marketplace", "my releases keep falling
-  behind", "tag/release on version bump", "auto-cut releases", "validate my
-  marketplace.json / plugin.json", "catch when a plugin folder and its plugin.json name
-  disagree", or has just added/bumped plugins and wants releases to keep up. Works for
-  both single-plugin repos (nested `skills/<name>/`) and multi-plugin bundles (flat
-  `plugins/<name>/`). Don't use for: generic app CI (pytest/lint), Cloud Run or container
-  deploy workflows, npm `semantic-release` or cargo/crates.io release tooling, authoring a
-  `marketplace.json` from scratch, a one-off manual release, or debugging an unrelated
-  failing GitHub Action — those are not Claude-Code-plugin-repo CI/release setup.
+  Add CI and automatic releases to a Claude Code plugin or marketplace repo: a structure validator
+  on every PR and push, and a job that cuts a GitHub Release when `VERSION` changes. Use WHENEVER
+  such a repo has no CI, its releases lag the shipped version, plugins were just added or bumped, or
+  the user says "set up CI for my plugin repo / marketplace", "my releases keep falling behind",
+  "tag/release on version bump", "auto-cut releases", "validate my marketplace.json / plugin.json"
+  or "catch when a plugin folder and its plugin.json name disagree". Don't use for: generic app CI
+  (pytest/lint), Cloud Run or container deploys, npm `semantic-release` or crates.io release
+  tooling, writing a marketplace.json from scratch, a one-off manual release, or an unrelated
+  failing Action.
 author: wan-huiyan
-version: 1.1.1
+version: 1.1.2
 ---
 
 # Claude Plugin Repo CI + Release Automation

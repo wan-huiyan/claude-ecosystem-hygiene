@@ -1,6 +1,6 @@
 # ecosystem-audit
 
-**Version:** 1.3.0 | **License:** MIT | **Author:** wan-huiyan
+**Version:** 1.3.1 | **License:** MIT | **Author:** wan-huiyan
 
 An audit of the `~/.claude/` setup and project docs: memory, handoffs, ADRs, plans, reviews, findings,
 tasks and worktrees, plus the skill checks Claude Code's own commands do not make. It scores five areas
