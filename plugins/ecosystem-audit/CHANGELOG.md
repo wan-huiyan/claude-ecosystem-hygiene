@@ -1,5 +1,24 @@
 # Changelog — ecosystem-audit
 
+## v1.3.0 — 2026-12-24
+
+### Skill use and cost now come from the built-in commands
+
+Claude Code's `/skill-doctor` and `/doctor` report which skills are used and what they cost. This
+skill repeated that work, so the parts that did are gone:
+
+- **Removed:** the skill usage scan (section 1A), the Active / Dormant classes, the Skills score and
+  radar axis, and `scripts/parse_skill_usage.py`. They are kept in the repo's
+  `archive/ecosystem-audit-usage-scan/`.
+- **Kept, as the new section 1A:** what the built-ins' documentation does not list: overlapping
+  triggers, "ALWAYS run" skills, folders without SKILL.md, deprecated skills, and why a skill does not
+  fire.
+- The report now has five scored areas. `score_health.py` no longer returns `skills`.
+- The example report and template are updated for the five areas.
+- The report no longer slides sideways on a phone; wide tables scroll on their own.
+- The README's example output is now what `score_health.py` prints for the example input.
+- The description keeps its trigger phrases and no longer claims usage analytics.
+
 ## v1.2.4 — 2026-12-23
 
 ### Fix: pointers to sections that do not exist

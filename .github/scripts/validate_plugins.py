@@ -4,6 +4,7 @@
 Checks (stdlib only, no external deps):
   1. .claude-plugin/marketplace.json parses and has name / owner / plugins[].
   2. Every marketplace plugin `source` dir exists and is registered exactly once.
+     No plugin name is one `claude plugin validate` reserves (claude-, anthropic-, ...).
   3. Every plugin dir on disk is registered in marketplace.json (no orphans).
      A plugin that lives in another repo (`source: git-subdir`) names its `url`
      and `path`, sets no `version`, and keeps no copy under plugins/. Checks 4
@@ -28,6 +29,12 @@ if len(sys.argv) > 1:
     ROOT = os.path.abspath(sys.argv[1])
 errors = []
 warnings = []
+
+# `claude plugin validate` rejects a third party's plugin name that passes as one of Anthropic's.
+RESERVED_NAME = re.compile(
+    r"^(claude|anthropic|anthropics|cc[-_.]plugin)[-_.]"
+    r"|^(claude|anthropic|anthropics|claude-code|claude-mods)$"
+    r"|official[-_.]?(claude|anthropic)|(claude|anthropic)[-_.]?official", re.I)
 
 
 def err(m): errors.append(m)
@@ -82,6 +89,8 @@ def main():
         if not name or not source:
             err(f"marketplace plugin entry missing name/source: {p}")
             continue
+        if RESERVED_NAME.search(name):
+            err(f"plugin name `{name}` is reserved: it passes as one of Anthropic's own")
         if name in registered or name in external:
             err(f"plugin `{name}` registered more than once in marketplace.json")
         if isinstance(source, dict):

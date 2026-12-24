@@ -1,27 +1,29 @@
 # ecosystem-audit
 
-**Version:** 1.2.4 | **License:** MIT | **Author:** wan-huiyan
+**Version:** 1.3.0 | **License:** MIT | **Author:** wan-huiyan
 
-Full-coverage Claude Code ecosystem audit across 9 artifact categories — skills, memory,
-handoffs, ADRs, plans, reviews, findings, tasks, worktrees. Orchestrates 4 parallel scan
-subagents, scores them on 6 health axes (the four `docs/` categories roll up into one
-**Docs** axis), and generates an interactive HTML report with a radar chart and
-prioritized P0/P1/P2 cleanup actions.
+An audit of the `~/.claude/` setup and project docs: memory, handoffs, ADRs, plans, reviews, findings,
+tasks and worktrees, plus the skill checks Claude Code's own commands do not make. It scores five areas
+and writes an HTML report with a radar chart and P0/P1/P2 cleanup actions
+([example, made-up data](../../docs/demo-screenshot.png)).
 
-Part of [`claude-ecosystem-hygiene`](https://github.com/wan-huiyan/claude-ecosystem-hygiene)
-— the audit → measure → clean → stay-consistent pipeline.
+**For skill use and cost, run the built-ins:** `/skill-doctor` (what each skill costs and how often it
+is used) and `/doctor` (unused skills, MCP servers and plugins against their context cost, among other
+setup checks). This skill no longer counts skill use itself.
+
+Part of [`claude-ecosystem-hygiene`](https://github.com/wan-huiyan/claude-ecosystem-hygiene).
 
 ## What It Does
 
 ```
 Phase 1: Scan (parallel subagents)
-  ├── 1A. Skills: parse JSONL session logs, classify by domain
+  ├── 1A. Skills: overlaps, "ALWAYS run" skills, folders without SKILL.md, why a skill does not fire
   ├── 1B. Memory: delegate to memory-hygiene Phase 1 (single source of truth)
   ├── 1C. Handoffs: count and classify lifecycle state
   └── 1D. ADRs + Docs: validate status fields, check links
 
 Phase 2: Score (sequential)
-  ├── Health % per category (Skills / Memory / Handoffs / ADRs / Docs / Worktrees)
+  ├── Health % for Memory / Handoffs / ADRs / Docs / Worktrees
   ├── T1 promotion evidence check (v1.2.0)
   ├── Correctness-vs-latency annotation per skill layer (v1.2.0)
   └── Prioritized recommendations (P0/P1/P2)
@@ -84,7 +86,6 @@ session prompts for dominant task patterns first.
 
 | Script | Purpose | CLI |
 |--------|---------|-----|
-| `scripts/parse_skill_usage.py` | Parse JSONL logs for skill invocations | `python parse_skill_usage.py --days 30 --json` |
 | `scripts/score_health.py` | Compute 0-100% health per category | `python score_health.py --input audit_data.json` |
 
 ### score_health.py — v1.2.0 Input/Output
@@ -93,8 +94,8 @@ session prompts for dominant task patterns first.
 
 ```json
 {
-  "skills_active": 35,
-  "skills_total": 394,
+  "handoffs_current": 5,
+  "handoffs_total": 30,
   "layers": [
     {
       "name": "lessons.md",
@@ -114,36 +115,54 @@ session prompts for dominant task patterns first.
 }
 ```
 
-**Output** — new optional fields (only present when applicable):
+**Output** for that input. `t1_warnings`, `skill_annotations` and `trigger_surface_mismatches` appear only when
+there is something to report. An area you give no numbers for still gets a score: 0 for handoffs, ADRs and docs,
+100 for memory and worktrees. So leave none out:
 
 ```json
 {
-  "skills": 8.9,
-  "memory": 74.5,
+  "memory": 100.0,
+  "handoffs": 16.7,
+  "adrs": 0.0,
+  "docs": 0.0,
+  "worktrees": 100.0,
+  "overall": 43.3,
   "t1_warnings": [
     {
       "layer": "lessons.md",
       "warning": "T1 tier without A/B evidence. Add ab_evidence.delta_vs_noop_se >= 1.0 or set evidence='reference-count-only'."
     }
   ],
-  "skill_annotations": [...],
-  "trigger_surface_mismatches": [...]
+  "skill_annotations": [
+    {
+      "name": "skills+plugins",
+      "tier": "T1",
+      "ref_count": 42,
+      "ab_evidence": {
+        "delta_vs_noop_se": 2.4,
+        "latency_turns_generic": 0.8
+      },
+      "latency_cost": "low",
+      "trigger_surface_match": "matched"
+    }
+  ]
 }
 ```
 
-Backward compatible: if `layers` and `skill_layers` are absent, output is identical to v1.1.0.
+If `layers` and `skill_layers` are absent, only the five scores and `overall` are written.
 
 ## Complementary Skills
 
 - **ab-harness** (v1.2.0+) — Generates the `ab_evidence` fields used for T1 validation and
   latency annotation. Run first to measure which layers actually improve outcomes.
 - **memory-hygiene** — Deep audit of the T1 memory stack. Run when audit flags memory health.
-- **schliff:doctor** — Per-skill structural quality scoring. Run on dormant skills after audit.
+- **`/skill-doctor`, `/doctor`** (built into Claude Code): skill use and cost.
+- **schliff:doctor**: Per-skill structural quality scoring. Run on the skills `/skill-doctor` flags.
 - **schliff:mesh** — Cross-skill trigger overlap detection. Run on overlap clusters.
 
 ## Edge Cases
 
-- **No session logs**: Skip skill usage analysis; note "no session data available."
+- **No session logs**: Note "no session data available."; past prompts cannot be traced.
 - **No worktrees**: Score 100% (clean state).
 - **memory-hygiene unavailable**: Render Memory axis as `N/A` with hatched pattern.
 - **No `layers` / `skill_layers` in input**: Skip T1 check and latency annotation; scores unchanged.

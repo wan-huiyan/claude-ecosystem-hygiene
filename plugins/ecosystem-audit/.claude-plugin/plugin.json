@@ -1,7 +1,7 @@
 {
   "name": "ecosystem-audit",
-  "description": "Full-coverage Claude Code ecosystem audit: skills usage from JSONL session logs, memory hygiene, handoff lifecycle, ADR integrity, worktree lifecycle scoring, and automation health. Produces an interactive HTML report with radar chart.",
-  "version": "1.2.4",
+  "description": "Audit of a Claude Code setup and project docs: memory, handoffs, ADRs, worktrees, and skill overlaps and triggering. Points to the built-in /skill-doctor and /doctor for skill use and cost. Produces an interactive HTML report with radar chart.",
+  "version": "1.3.0",
   "author": {
     "name": "wan-huiyan",
     "url": "https://github.com/wan-huiyan"

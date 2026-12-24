@@ -1,117 +1,71 @@
 # Claude Code Ecosystem Hygiene
 
-Ten complementary skills across three tracks. The **Claude-ecosystem track** (5 plugins) audits, measures, cleans, keeps consistent, and curates the context budget of your `~/.claude/` stack: identify what's HOT vs DORMANT, measure whether the HOT artifacts actually improve task outcomes, prune what doesn't pull its weight, keep project docs in sync with the lessons that supersede them, and trim the runaway skills-catalog token tax (`context-police`) without deleting a skill. The **project-quality track** (`test-effectiveness-auditor` + `repo-hygiene`) applies the same "measure don't guess, clean before you ship" discipline to your project itself — measure how many real bugs your test suite actually catches, and clean the repo (stray data files, hardcoded paths, client data) before each PR. The **authoring track** (`skill-portfolio-repo-placement-scan` + `claude-plugin-repo-ci-release`) maintains the skills and plugin repos you publish — decide which repo each authored skill belongs in (ADD / UPDATE-with-direction / CROSS-LINK), and wire CI validation + release-on-version-bump into plugin/marketplace repos so GitHub Releases never drift behind the shipped version.
+**Does your Claude Code setup improve results?** [`ab-harness`](plugins/ab-harness/) helps you find out: it
+runs the same tasks with your setup and without it, then compares turns, tool calls, cost and the known
+mistakes each side avoided. For people who have built up their own `CLAUDE.md`, skills, hooks and
+memory, and want to know whether they help.
+
+What it gives you. These figures are from one real run on one person's setup (2026-04-21, three tasks,
+project names replaced):
+
+| Three tasks in total | Without the setup | With it |
+|---|---|---|
+| Turns | 27 | 30 |
+| Tool calls | 48 | 48 |
+| Cost of the task runs | $0.71 | $1.00 |
+| Known mistakes avoided | 2 of 3 | 3 of 3 |
+
+The setup cost more and was not faster; it avoided one more mistake. Three hand-picked tasks, one run
+each and keyword scoring make this a pilot, not proof. The full write-up, with its limits, is in
+[`binary_ab_example.md`](plugins/ab-harness/examples/binary_ab_example.md); the run logs are not in this
+repo. Before spending anything, a free script shows
+[what each way of switching the setup off removes](plugins/ab-harness/examples/isolation_check_output.md).
 
 [![license](https://img.shields.io/github/license/wan-huiyan/claude-ecosystem-hygiene)](LICENSE)
 [![last commit](https://img.shields.io/github/last-commit/wan-huiyan/claude-ecosystem-hygiene)](https://github.com/wan-huiyan/claude-ecosystem-hygiene/commits)
 [![Claude Code](https://img.shields.io/badge/Claude_Code-marketplace-orange)](https://claude.com/claude-code)
 
-![Ecosystem Audit Demo](docs/demo-screenshot.png)
+## The setup checks
 
-## The audit → measure → clean → stay-consistent pipeline
+For which skills get used and what they cost, run Claude Code's own `/skill-doctor` and `/doctor` first.
+These five plugins check other things:
 
-```
-┌─────────────────┐   ┌──────────────────┐   ┌────────────────┐   ┌───────────────────┐
-│ ecosystem-audit │──▶│ claude-code-ab-  │──▶│ memory-hygiene │──▶│ doc-freshness-    │
-│                 │   │ harness          │   │                │   │ reverse-lint      │
-│ which artifacts │   │ do the HOT ones  │   │ prune what the │   │ catch project     │
-│ are HOT vs      │   │ actually improve │   │ harness showed │   │ docs that still   │
-│ DORMANT?        │   │ task outcomes?   │   │ adds no value  │   │ contradict the    │
-│                 │   │                  │   │                │   │ new lessons       │
-│ minutes, $0     │   │ 30min–3hrs, $10+ │   │ minutes, $0    │   │ event-driven, $0  │
-└─────────────────┘   └──────────────────┘   └────────────────┘   └───────────────────┘
-```
+| Plugin | The question it answers | What it does |
+|--------|-------------------------|--------------|
+| [`ab-harness`](plugins/ab-harness/) | Does the setup improve results? | Runs each task with the setup on and off, or strips one layer at a time. **Costs money:** budget $10 or more and 30 minutes to 3 hours. |
+| [`ecosystem-audit`](plugins/ecosystem-audit/) | What is stale or broken? | Checks memory, handoffs, ADRs, docs and worktrees, plus overlapping skills and skills that do not fire. Writes an HTML report ([example, made-up data](docs/demo-screenshot.png)). |
+| [`doc-freshness-reverse-lint`](plugins/doc-freshness-reverse-lint/) | Do project docs still say what you have since ruled out? | When you add a "don't X" rule to `lessons.md`, `axioms.md` or a feedback file, lists the lines in `docs/` that still say X. Never edits. Needs a hook to run by itself (below). |
+| [`context-police`](https://github.com/wan-huiyan/context-police) | How do I shrink the skill listing without deleting skills? | Hides skills per project or everywhere, and writes a recap of what it hid and why. Kept in [its own repo](https://github.com/wan-huiyan/context-police). |
+| [`memory-hygiene`](https://github.com/wan-huiyan/memory-hygiene) | Is the memory system bloated or contradicting itself? | Audits `MEMORY.md`, axioms, lessons and ADRs. Kept in [its own repo](https://github.com/wan-huiyan/memory-hygiene). |
 
-Reference counts are a starting point, not a verdict. `ecosystem-audit` catches DORMANT artifacts cheaply. But a HOT artifact might still be noise — it gets touched and adds nothing. Only the A/B harness can separate "HOT and useful" from "HOT and ritual." When ≥5 tasks show no outcome change under ablation, `memory-hygiene` has a concrete signal to consolidate or delete. Finally, `doc-freshness-reverse-lint` watches memory-file edits for new "don't X" rules and surfaces project docs that still recommend X — the step that prevents your freshly-corrected lessons from being silently undone by stale research notes.
-
-## What's Inside
-
-| Plugin | Stage | What it does |
-|--------|-------|--------------|
-| [`ecosystem-audit`](plugins/ecosystem-audit/) | **Audit** | Full-coverage audit across 9 artifact categories (skills, memory, handoffs, ADRs, plans, reviews, findings, tasks, worktrees), scored on 6 radar axes — the four `docs/` categories roll up into one **Docs** axis. Parses JSONL session logs for real skill invocation data. Produces interactive HTML report with radar chart and prioritized P0/P1/P2 cleanup actions. |
-| [`context-police`](https://github.com/wan-huiyan/context-police) | **Curate (context budget)** | Patrol the token cost of a runaway skills/agents catalog (injected every turn **and into every subagent**, paid `×N` on fan-out). Measure the per-turn / per-subagent overhead, trim it per-project (`skillOverrides`) or globally (`disable-model-invocation: true`) **without deleting a single skill**, and emit an interactive HTML recap of exactly what got hidden and why. Fixes the root cause `ecosystem-audit` surfaces: most catalog bloat is *episodic lessons mis-stored as force-loaded skills* — curate them out by description intent. (The tempting alternative, an on-demand retrieval hook, was tested to ground and **killed** by a base-rate wall: precision-when-firing <0.5% for both keyword *and* embedding gates.) Lives in [`wan-huiyan/context-police`](https://github.com/wan-huiyan/context-police); this bundle installs it from there. |
-| [`ab-harness`](plugins/ab-harness/) | **Measure** | Counterfactual A/B + layered-ablation harness. Runs each task twice (setup-ON vs setup-OFF) or strips one layer at a time from a full baseline, then reports turns, tool calls, cost, and pitfall-keyword hits. **Heavyweight: $10–$80, 30min–3hrs.** Pair with the audit to turn reference-count signals into actual quality measurements. |
-| [`memory-hygiene`](https://github.com/wan-huiyan/memory-hygiene) | **Clean** | Deep audit of the persistent knowledge stack: MEMORY.md bloat (200-line threshold), axioms (Cowan cap of 12), lessons deduplication, ADR integrity (MADR 4.0), tier-placement violations, session compression backlog. Grounded in cognitive science (Cowan 2001) and LLM research (Liu et al. 2024). Lives in [`wan-huiyan/memory-hygiene`](https://github.com/wan-huiyan/memory-hygiene); this bundle installs it from there. |
-| [`doc-freshness-reverse-lint`](plugins/doc-freshness-reverse-lint/) | **Stay consistent** | Event-driven PostToolUse hook + weekly cron that catches project `docs/` contradicting the lessons that supersede them. When you add "don't sort by p-value" to `lessons.md`, the hook greps `docs/research/**` for literal matches and surfaces them as candidate stale claims — file:line only, never auto-edits. Conservative guardrails (explicit negation, multi-token phrase, one phrase per rule, silent on zero hits) prevent false positives on qualified content. |
-| [`test-effectiveness-auditor`](https://github.com/wan-huiyan/test-effectiveness-auditor) | **Measure (project tests)** | Would today's tests catch an old bug if it came back? Undoes the production part of each past fix on current code, runs your test command, and reports caught / missed / could not apply. Also reviews CI failure history. Sibling 'measure' tool to `ab-harness`: that one measures the Claude setup, this one your project's own tests. Never edits your code or writes tests. Lives in [`wan-huiyan/test-effectiveness-auditor`](https://github.com/wan-huiyan/test-effectiveness-auditor); this bundle installs it from there. |
-| [`repo-hygiene`](plugins/repo-hygiene/) | **Clean (project repo)** | Pre-PR checklist that catches the repo-level mistakes that cost hours later: data files committed to git (`.csv`/`.db`/`.parquet`), hardcoded `/Users/` paths, tracked runtime artifacts, branch-ownership confusion, internal docs drifting from deliverables, and **client data in public repos**. Every item came from a real incident. Run it before `gh pr create`, before merging, or at handover — the project-quality track's 'clean' tool, sibling to `test-effectiveness-auditor`. v1.2.0 adds item 10: when *reviewing/auditing* a repo, probe live CI + run the repo's own tests before eyeballing files. |
-| [`green-gate-never-examined-the-case`](plugins/green-gate-never-examined-the-case/) | **Verify (a check itself)** | A check reported clean without examining the case it exists for — "green" meant "nothing ran". Five measured mechanisms: scope excludes the case (a disabled skill's over-cap description reporting `over: False`); malformed input succeeds trivially; the error lands on a channel nobody reads (`git diff A...B` across unrelated histories exits 128 with empty stdout); a plumbing default kills one input (a depth-1 checkout halved a two-source gate — 26 claimed versions on the runner vs 28 locally, green either way); and the guard fires, is acted on correctly, and the damage still stands. The test is two clauses: make it fail on purpose once, and check what the failure already cost before clearing it. Complements `test-effectiveness-auditor` — that measures a suite's catch rate over history, this is about one check that cannot fail on its own case. |
-| [`skill-portfolio-repo-placement-scan`](plugins/skill-portfolio-repo-placement-scan/) | **Author (placement)** | Scan a portfolio of authored skills and produce, per target repo, a precise list of which skills to ADD, which to UPDATE (with drift direction), and which to CROSS-LINK rather than copy. Per-repo function-level inclusion bars, portfolio deduplication (never recommend a skill already homed elsewhere), and a `version`/`last_verified` divergence check. Decides *placement*; run before `publish-skill` (which checks the published repo). Never mutates — emits a recommendation report. |
-| [`claude-plugin-repo-ci-release`](plugins/claude-plugin-repo-ci-release/) | **Author (CI/release)** | Wire up CI validation + automatic release-cutting for a Claude Code plugin/marketplace repo: a structure validator that runs on every PR/push, and a release-on-version-bump job that cuts a GitHub Release whenever `VERSION` changes — plus the bundled `validate_plugins.py` and workflow templates. Use when a plugin repo has no CI, or when its GitHub Releases have drifted behind the shipped version. |
-
-> **Moved:** `skill-trigger-eval-subprocess-blindness` lived here in v1.0.0 but has been
-> folded into [`publish-skill`](https://github.com/wan-huiyan/publish-skill) as its note on testing
-> when a skill triggers. Remove your old copy if you had it.
-
-## Quick Start
-
-```
-you: i've been using claude code for a couple months and my ~/.claude folder
-     feels bloated. can you audit and tell me what to clean up?
-
-claude: *triggers ecosystem-audit*
-        → parses 291 session JSONL files → 35 skills invoked out of 394 installed
-        → checks memory via memory-hygiene thresholds → MEMORY.md 506 lines (bloated)
-        → classifies 313 handoffs → 167 worktree duplicates identified
-        → generates interactive HTML report with radar chart
-        → writes cleanup script as P0 action
-
-you: *opens docs/handoffs/ecosystem_audit_report.html*
-     sees 8.9% skill utilization, 147 niche-dormant skills safe to uninstall.
-     wonders: of the 35 invoked skills, which ones actually improve answers?
-
-claude: *triggers ab-harness*
-        → validates CLAUDE_CONFIG_DIR=/tmp/claude-empty probe
-        → runs 3 hand-picked tasks twice each on setup-ON vs setup-OFF
-        → mines session JSONLs for turns, cost, pitfall keywords
-        → on n=3: setup prevented 1 of 3 pitfalls (33%), no turn savings
-        → recommends layered ablation next for per-layer attribution
-
-you: ok, now i know which layers earn their keep. what do i actually delete?
-
-claude: *triggers memory-hygiene*
-        → consumes the ranked layer-contribution list from the harness
-        → flags the 8 zero-Δ layers as consolidation candidates
-        → applies Cowan cap, MEMORY.md 200-line threshold, lesson dedup
-```
+A common order: `/skill-doctor` to see what is used, `ab-harness` to see whether it helps,
+`memory-hygiene` to prune, `doc-freshness-reverse-lint` to keep the project docs in step.
 
 ## Installation
 
-### Install all ten (recommended)
-
 ```bash
 claude plugin marketplace add wan-huiyan/claude-ecosystem-hygiene
-claude plugin install ecosystem-audit@claude-ecosystem-hygiene
-claude plugin install context-police@claude-ecosystem-hygiene
 claude plugin install ab-harness@claude-ecosystem-hygiene
-claude plugin install memory-hygiene@claude-ecosystem-hygiene
+claude plugin install ecosystem-audit@claude-ecosystem-hygiene
 claude plugin install doc-freshness-reverse-lint@claude-ecosystem-hygiene
-claude plugin install test-effectiveness-auditor@claude-ecosystem-hygiene
-claude plugin install repo-hygiene@claude-ecosystem-hygiene
-claude plugin install green-gate-never-examined-the-case@claude-ecosystem-hygiene
-claude plugin install skill-portfolio-repo-placement-scan@claude-ecosystem-hygiene
-claude plugin install claude-plugin-repo-ci-release@claude-ecosystem-hygiene
+claude plugin install context-police@claude-ecosystem-hygiene
+claude plugin install memory-hygiene@claude-ecosystem-hygiene
 ```
 
 `memory-hygiene`, `context-police` and `test-effectiveness-auditor` are kept in their own
-repos. This marketplace lists them and Claude Code fetches them from there, so an install
-made under the old names keeps working.
+repos. This marketplace lists them and Claude Code fetches them from there.
 
 ### Or copy the skills by hand
 
 ```bash
 git clone --depth 1 https://github.com/wan-huiyan/claude-ecosystem-hygiene.git /tmp/claude-ecosystem-hygiene
 mkdir -p ~/.claude/skills
-cp -R /tmp/claude-ecosystem-hygiene/plugins/ecosystem-audit ~/.claude/skills/ecosystem-audit
 cp -R /tmp/claude-ecosystem-hygiene/plugins/ab-harness ~/.claude/skills/ab-harness
+cp -R /tmp/claude-ecosystem-hygiene/plugins/ecosystem-audit ~/.claude/skills/ecosystem-audit
 cp -R /tmp/claude-ecosystem-hygiene/plugins/doc-freshness-reverse-lint ~/.claude/skills/doc-freshness-reverse-lint
-cp -R /tmp/claude-ecosystem-hygiene/plugins/repo-hygiene ~/.claude/skills/repo-hygiene
-cp -R /tmp/claude-ecosystem-hygiene/plugins/green-gate-never-examined-the-case ~/.claude/skills/green-gate-never-examined-the-case
-cp -R /tmp/claude-ecosystem-hygiene/plugins/skill-portfolio-repo-placement-scan ~/.claude/skills/skill-portfolio-repo-placement-scan
-cp -R /tmp/claude-ecosystem-hygiene/plugins/claude-plugin-repo-ci-release ~/.claude/skills/claude-plugin-repo-ci-release
 ```
 
-The other three come from their own repos:
+Two more come from their own repos:
 
 ```bash
 mkdir -p ~/.claude/skills
@@ -119,8 +73,6 @@ git clone --depth 1 https://github.com/wan-huiyan/context-police.git /tmp/contex
 cp -R /tmp/context-police/plugins/context-police/skills/context-police ~/.claude/skills/context-police
 git clone --depth 1 https://github.com/wan-huiyan/memory-hygiene.git /tmp/memory-hygiene
 cp -R /tmp/memory-hygiene/plugins/memory-hygiene ~/.claude/skills/memory-hygiene
-git clone --depth 1 https://github.com/wan-huiyan/test-effectiveness-auditor.git /tmp/test-effectiveness-auditor
-cp -R /tmp/test-effectiveness-auditor/plugins/test-effectiveness-auditor ~/.claude/skills/test-effectiveness-auditor
 ```
 
 > **`doc-freshness-reverse-lint` needs a hook** to trigger automatically. After
@@ -133,52 +85,47 @@ cp -R /tmp/test-effectiveness-auditor/plugins/test-effectiveness-auditor ~/.clau
 > fail silently. Without the hook, it still runs on demand via the weekly audit
 > script — you just lose the event-driven surfacing.
 
-## How They Fit Together
+## Also here
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│  ecosystem-audit               Scope: the WHOLE ecosystem   │
-│    ├─ parses JSONL session logs for skill usage             │
-│    ├─ calls memory-hygiene thresholds inline                │
-│    ├─ scans handoffs, ADRs, worktrees, automation           │
-│    └─ produces interactive HTML with radar chart            │
-├─────────────────────────────────────────────────────────────┤
-│  ab-harness        Scope: outcome measurement   │
-│    ├─ CLAUDE_CONFIG_DIR clean-env mechanism                 │
-│    ├─ binary A/B (setup-ON vs setup-OFF)                    │
-│    ├─ 12-cell layered ablation (strip one layer at a time)  │
-│    └─ ranked contribution list feeds back into pruning      │
-├─────────────────────────────────────────────────────────────┤
-│  memory-hygiene                Scope: persistent knowledge  │
-│    ├─ MEMORY.md bloat (>200 lines = truncation risk)        │
-│    ├─ axioms cap (Cowan 2001 = 12 items max)                │
-│    ├─ lessons dedup + tier placement                        │
-│    ├─ ADR integrity (MADR 4.0 compliance)                   │
-│    └─ codebase contradiction detection                      │
-├─────────────────────────────────────────────────────────────┤
-│  doc-freshness-reverse-lint    Scope: project docs/ ↔ memory│
-│    ├─ PostToolUse hook on lessons.md / axioms.md / feedback │
-│    ├─ extracts negated "don't X" phrase                     │
-│    ├─ greps docs/{research,decisions,findings,runbooks}/    │
-│    ├─ surfaces candidate stale claims via hookOutput        │
-│    └─ weekly cron audit as safety net                       │
-├─────────────────────────────────────────────────────────────┤
-│  test-effectiveness-auditor    Scope: your project's tests  │
-│    ├─ mines docs/findings + git log fix|bug|revert|hotfix   │
-│    ├─ undoes each old fix on current code (temp worktree)   │
-│    ├─ runs the project test command, parses pass/fail       │
-│    ├─ caught / missed / could not apply / could not check   │
-│    └─ Method 2: gh actions / gcloud builds CI history       │
-├─────────────────────────────────────────────────────────────┤
-│  repo-hygiene                  Scope: your project's repo   │
-│    ├─ tracked data files (.csv/.db/.parquet) + .gitignore   │
-│    ├─ hardcoded /Users/ paths + runtime artifacts           │
-│    ├─ branch ownership + internal docs vs deliverables      │
-│    └─ client data in public repos — pre-PR / pre-handover   │
-└─────────────────────────────────────────────────────────────┘
+These check your project's tests or help you publish plugins. They are not setup checks.
+
+| Plugin | What it does |
+|--------|--------------|
+| [`test-effectiveness-auditor`](https://github.com/wan-huiyan/test-effectiveness-auditor) | Would today's tests catch an old bug if it came back? Undoes past fixes on current code and reports caught, missed or could not apply. Kept in [its own repo](https://github.com/wan-huiyan/test-effectiveness-auditor). |
+| [`green-gate-never-examined-the-case`](plugins/green-gate-never-examined-the-case/) | A check that reported clean without looking at the case it exists for. Five ways this happens and a review checklist. |
+| [`plugin-repo-ci-release`](plugins/plugin-repo-ci-release/) | A structure validator on every pull request, and a GitHub Release whenever `VERSION` changes, for a plugin marketplace repo. |
+
+```bash
+claude plugin install test-effectiveness-auditor@claude-ecosystem-hygiene
+claude plugin install green-gate-never-examined-the-case@claude-ecosystem-hygiene
+claude plugin install plugin-repo-ci-release@claude-ecosystem-hygiene
 ```
 
-Run `ecosystem-audit` to see the big picture of your `~/.claude/`. Point `ab-harness` at the HOT artifacts it flagged to see which ones actually change task outcomes. When the harness or the audit flags memory issues, drop into `memory-hygiene` for concrete fixes. Once a new lesson lands, `doc-freshness-reverse-lint` catches any project docs that still recommend the retracted approach — closing the loop so future sessions don't re-learn the wrong thing. Separately, when you want the same "measure don't guess" rigor applied to your project's own automated tests, run `test-effectiveness-auditor` — it replays past bugs at pre-fix commits and tells you which ones the suite would have caught. And before each PR or handover, `repo-hygiene` sweeps the project repo for the cleanup mistakes that cost hours later — stray data files, hardcoded paths, and client data in public repos. For skill-authoring tooling (including how to test whether a skill triggers), see [`publish-skill`](https://github.com/wan-huiyan/publish-skill).
+By hand:
+
+```bash
+git clone --depth 1 https://github.com/wan-huiyan/claude-ecosystem-hygiene.git /tmp/claude-ecosystem-hygiene-extra
+mkdir -p ~/.claude/skills
+cp -R /tmp/claude-ecosystem-hygiene-extra/plugins/green-gate-never-examined-the-case ~/.claude/skills/green-gate-never-examined-the-case
+cp -R /tmp/claude-ecosystem-hygiene-extra/plugins/plugin-repo-ci-release ~/.claude/skills/plugin-repo-ci-release
+git clone --depth 1 https://github.com/wan-huiyan/test-effectiveness-auditor.git /tmp/test-effectiveness-auditor
+cp -R /tmp/test-effectiveness-auditor/plugins/test-effectiveness-auditor ~/.claude/skills/test-effectiveness-auditor
+```
+
+### Upgrading from 1.13 or earlier
+
+- `claude-plugin-repo-ci-release` is now `plugin-repo-ci-release` (`claude plugin validate` reserves the
+  `claude-` prefix). Run `claude plugin marketplace update claude-ecosystem-hygiene`, then start a new
+  session: Claude Code moves an installed copy to the new name and keeps it enabled. If you copied it by
+  hand, delete `~/.claude/skills/claude-plugin-repo-ci-release` and copy the new one.
+- `repo-hygiene` and `skill-portfolio-repo-placement-scan` left the marketplace; their files are in
+  [`archive/`](archive/). Placement is now part of the existence review in
+  [agent-review-panel](https://github.com/wan-huiyan/agent-review-panel). An installed copy stays
+  on your machine, turned off; `claude plugin uninstall <name>@claude-ecosystem-hygiene` removes it.
+
+> **Moved:** `skill-trigger-eval-subprocess-blindness` lived here in v1.0.0 but has been
+> folded into [`publish-skill`](https://github.com/wan-huiyan/publish-skill) as its note on testing
+> when a skill triggers. Remove your old copy if you had it.
 
 ## What to do with A/B harness results
 
@@ -194,27 +141,17 @@ designed to consume:
 
 Remember the limitations: n=1 rankings tie within noise below the top two slots, and the task set upward-biases pitfall-prevention. Use the harness as evidence for pruning decisions, not proof.
 
-## What You Get
+## What the audit writes
 
 When you ask Claude to audit your ecosystem, you get:
 
 - **Markdown report** at `docs/handoffs/ecosystem_audit_report.md` with summary tables and cleanup actions
 - **Interactive HTML report** at `docs/handoffs/ecosystem_audit_report.html` featuring:
-  - Radar chart showing health % across 6 axes (skills, memory, handoffs, ADRs, docs, worktrees)
+  - Radar chart showing health % across 5 areas (memory, handoffs, ADRs, docs, worktrees)
   - Sortable tables per category
   - Priority-coded action cards (P0 red, P1 amber, P2 blue)
   - Ready-to-run cleanup script in a code block
 - **Cleanup script** ready to paste into your terminal
-
-## Without These Skills vs With
-
-| Question | Without | With |
-|----------|---------|------|
-| "Which skills am I actually using?" | `ls ~/.claude/skills \| wc -l` — you get the install count, not usage | Parse JSONL logs → "35 invoked out of 394 in last 30 days (8.9%)" |
-| "Is my memory bloated?" | Open MEMORY.md, eyeball it | `wc -l` against thresholds: bloated >200, target ~40 |
-| "Are my handoffs stale?" | Manually scan `docs/handoffs/` | Classify as Current/Historical/Orphaned with counts per project |
-| "Are my worktrees healthy?" | `git worktree list` — see paths, not staleness | Lifecycle score (EXPECTED / ACCEPTABLE / NEEDS_CLEANUP / ABANDONED) |
-| "Do our project's tests actually catch bugs?" | `pytest --cov`: coverage % is a proxy, not catch rate | Put up to 10 old bugs back into current code; report which your tests catch and which they miss |
 
 ## Decision Criteria
 
@@ -226,17 +163,16 @@ Thresholds in *italic* are practitioner heuristics — adjust for your domain.
 | MEMORY.md bloat | **>200 lines = truncation risk** | Claude Code platform limit |
 | Axioms count | **12 items max** | [Cowan (2001)](https://doi.org/10.1017/S0140525X01003922) — working memory capacity |
 | Position decay in long context | **>30% accuracy loss mid-context** | [Liu et al. (2024) TACL](https://arxiv.org/abs/2307.03172) |
-| Skill utilization threshold | *<10% = worth pruning* | Practitioner heuristic |
 | Worktree "abandoned" | *unmerged + >14 days* | Practitioner heuristic |
 | Session compression | *>30 days + >50 lines + unreferenced* | memory-hygiene convention |
 
 ## Limitations
 
-- **Session log scope.** Only skills invoked via the `Skill()` tool show up in the usage analysis. Skills invoked through slash commands (`/causal-impact-campaign`) appear the same as interactive triggers, but anything bypassing the Skill tool (e.g., direct file reads of a SKILL.md) won't be counted.
+- **No skill use counts.** The audit does not count which skills are used; `/skill-doctor` does.
 - **No monthly automation.** The audit runs on demand. There's no built-in cron — if you want it scheduled, combine with the `schedule` skill.
 - **Worktree lifecycle scoring is age-based.** A "hot" worktree on a 20-day-old branch that's actively being committed to gets scored as ABANDONED. The metric favors conventional workflows.
 - **HTML template styling is opinionated.** The dark terminal theme (GitHub-dark background, Fira Code headings, teal accent) is intentional. Rewrite the template if you want a different aesthetic.
-- **Not a replacement for `schliff:doctor` or individual skill tooling.** This bundle covers ecosystem-level breadth. For per-skill structural quality, pair with [schliff](https://github.com/Zandereins/schliff).
+- **Not a replacement for `schliff:doctor` or individual skill tooling.** These checks cover ecosystem-level breadth. For per-skill structural quality, pair with [schliff](https://github.com/Zandereins/schliff).
 
 ## Related Skills & Sibling Repos
 
@@ -249,9 +185,9 @@ Two siblings are load-bearing, not just adjacent:
 
 Adjacent tooling:
 
-- **[schliff](https://github.com/Zandereins/schliff)** — Per-skill structural quality scoring on 7 dimensions. Runs after ecosystem-audit identifies dormant skills to assess if they're worth keeping.
+- **[schliff](https://github.com/Zandereins/schliff)** — Per-skill structural quality scoring on 7 dimensions. Run it on the skills `/skill-doctor` flags to judge whether they're worth keeping.
 - **[publish-skill](https://github.com/wan-huiyan/publish-skill)** — Runs every install line in a published repo's README, compares its version fields and release, and reports where your local copy differs.
-- **[skill-anonymizer](https://github.com/wan-huiyan/skill-anonymizer)** — Scans skills for client-specific data and anonymizes them for safe public sharing — the skill-level companion to `repo-hygiene`'s repo-level "client data in public repos" check.
+- **[skill-anonymizer](https://github.com/wan-huiyan/skill-anonymizer)** — Scans skills for client-specific data and anonymizes them for safe public sharing.
 
 ### Shared internals contract
 
@@ -262,18 +198,19 @@ Every repo in this family depends on Claude Code internals — transcript JSONL 
 <details>
 <summary>What this bundle guarantees</summary>
 
-- [x] **No client data in any published artifact.** All examples use synthetic SaaS/retail domain names.
-- [x] **Canonical plugin layout.** `marketplace.json` in `.claude-plugin/`, plugin manifests in `plugins/<name>/.claude-plugin/plugin.json`, source paths start with `./plugins/`, except the three plugins fetched from their own repos (`git-subdir`).
+- [x] **No client data in any published artifact.** Examples use made-up or replaced project names.
+- [x] **Canonical plugin layout.** `marketplace.json` in `.claude-plugin/`, plugin manifests in `plugins/<name>/.claude-plugin/plugin.json`, source paths start with `./plugins/`, except the three plugins fetched from their own repos (`git-subdir`). Folders in `archive/` are not listed.
 - [x] **Per-plugin version tracking.** Each plugin has independent `version` in `plugin.json` and marketplace entry.
 - [x] **Every skill description fits the skill-listing cap.** CI runs `.github/scripts/check_skill_descriptions.py` (vendored from [`context-police`](https://github.com/wan-huiyan/context-police)) — over `skillListingMaxDescChars` (1536) the harness keeps `full[:1535]` and appends an ellipsis, so every trigger phrase past the cut is silently dead. It covers the skills kept in this repo, not the three fetched from their own repos. **Necessary, not sufficient:** under the cap means *not truncated*, not *guaranteed visible* — `skillListingBudgetFraction` (1% of context) is shared across every installed skill and collapses descriptions to bare names by usage rank when the whole listing is over budget.
 - [x] **MIT licensed.** Free to fork, modify, and redistribute.
 - [x] **Published thresholds are cited.** Cowan, Liu et al., and platform limits link to sources. Heuristics are labeled as such.
-- [x] **HTML report is self-contained.** No external CDN dependencies, works offline after initial font load.
-- [x] **JSONL parsing tested on 291 real sessions** (~35 skills, ~226 invocations, all projects).
+- [x] **The HTML report is one file.** It loads its fonts from Google Fonts.
 
 </details>
 
 ## Version History
+
+- **v1.14.0** (2026-12-24) — The setup checks are the product: `ab-harness`, `ecosystem-audit`, `doc-freshness-reverse-lint`, `context-police` and `memory-hygiene`. `ecosystem-audit` 1.3.0 leaves skill use and cost to Claude Code's `/skill-doctor` and `/doctor`, and its example report is updated for the five areas. `claude-plugin-repo-ci-release` is renamed to `plugin-repo-ci-release` (1.1.0), whose validator now rejects reserved plugin names. `repo-hygiene` and `skill-portfolio-repo-placement-scan` are moved to `archive/`; placement lives on in `agent-review-panel`. `ab-harness` 1.2.2 takes use counts from `/skill-doctor`.
 
 - **v1.13.0** (2026-12-23) — `memory-hygiene`, `context-police` and `test-effectiveness-auditor` are no longer copied into this repo. The marketplace now points at their own repos, under the same plugin names, so existing installs keep working. The three weekly copy workflows are removed. `ab-harness` 1.2.1 adds a free check of what `--safe-mode`, `--bare` and an empty config folder each remove. `ecosystem-audit` 1.2.4 drops pointers to ab-harness sections that do not exist. `repo-hygiene` 1.2.1 replaces example figures with placeholders.
 
