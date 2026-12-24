@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ecosystem Audit Demo (Synthetic Data)</title>
-<!-- DEMO DATA: all numbers, projects, and findings are synthetic. This is a visual reference template. -->
+<!-- EXAMPLE DATA: every name, number and finding here is made up. Replace all of it with audit results. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -242,6 +242,15 @@ footer { padding: 3rem 0; text-align: center; font-family: var(--mono); font-siz
   main { margin-left: 0; }
   .hero-stats { grid-template-columns: repeat(2, 1fr); }
   .topbar-meta { display: none; }
+  /* Wide parts scroll on their own, so the page does not slide sideways on a phone. */
+  .topbar { overflow-x: auto; padding: 0 1rem; }
+  .topbar-title, .topbar-nav a { flex-shrink: 0; white-space: nowrap; }
+  .topbar-nav { margin-left: 1rem; }
+  .radar-wrap { max-width: 100%; }
+  #radarChart { max-width: 100%; height: auto !important; }
+  .radar-legend { min-width: 0; flex-basis: 240px; }
+  table { display: block; overflow-x: auto; }
+  thead th { position: static; }
 }
 </style>
 </head>
@@ -256,14 +265,14 @@ footer { padding: 3rem 0; text-align: center; font-family: var(--mono); font-siz
   </div>
   <nav class="topbar-nav">
     <a href="#hero" class="active">Overview</a>
-    <a href="#skills">Skills</a>
+    <a href="#skill-checks">Skill checks</a>
     <a href="#handoffs">Handoffs</a>
     <a href="#recommendations">Actions</a>
   </nav>
   <div class="topbar-meta">
     <span>YYYY-MM-DD</span>
-    <span>996 artifacts</span>
-    <span>9 projects</span>
+    <span>111 artifacts</span>
+    <span>3 projects</span>
   </div>
 </div>
 
@@ -273,14 +282,13 @@ footer { padding: 3rem 0; text-align: center; font-family: var(--mono); font-siz
   <a href="#hero" class="active">Summary</a>
   <a href="#critical">Critical Findings</a>
   <div class="nav-group">Phase 1</div>
-  <a href="#skills">Skills (394)</a>
-  <a href="#overlaps">Trigger Overlaps</a>
+  <a href="#skill-checks">Skill Checks</a>
   <a href="#memory">Memory &amp; Lessons</a>
   <div class="nav-group">Phase 2</div>
-  <a href="#handoffs">Handoffs (313)</a>
-  <a href="#adrs">ADRs &amp; Docs (80)</a>
-  <a href="#cross-project">Cross-Project (185)</a>
-  <a href="#worktrees">Worktrees &amp; Automation</a>
+  <a href="#handoffs">Handoffs (30)</a>
+  <a href="#adrs">ADRs &amp; Docs (37)</a>
+  <a href="#cross-project">Cross-Project (40)</a>
+  <a href="#worktrees">Worktrees (4)</a>
   <div class="nav-group">Actions</div>
   <a href="#recommendations">Recommendations</a>
   <a href="#script">Cleanup Script</a>
@@ -291,32 +299,32 @@ footer { padding: 3rem 0; text-align: center; font-family: var(--mono); font-siz
 
   <!-- ═══ Hero ═══ -->
   <section class="hero" id="hero">
-    <div class="hero-badge"><span class="dot"></span> Full Coverage &middot; Complete</div>
+    <div class="hero-badge"><span class="dot"></span> Example report &middot; made-up data</div>
     <h1>Claude Code Ecosystem Audit</h1>
-    <p class="hero-desc">Full-coverage analysis of skills, memory, handoffs, ADRs, automation, and worktrees across 9 projects and 289 sessions.</p>
+    <p class="hero-desc">Memory, handoffs, ADRs, docs and worktrees across 3 invented projects. Every name and figure on this page is made up.</p>
     <div class="hero-stats">
       <div class="hero-stat">
         <div class="hero-stat-label">Total Artifacts</div>
-        <div class="hero-stat-num" data-target="996">0</div>
+        <div class="hero-stat-num" data-target="111">0</div>
         <div class="hero-stat-bar"><div class="fill" style="width:100%"></div></div>
       </div>
       <div class="hero-stat">
         <div class="hero-stat-label">Keep</div>
-        <div class="hero-stat-num" data-target="444">0<span class="unit">/ 996</span></div>
-        <div class="hero-stat-pct">45%</div>
-        <div class="hero-stat-bar"><div class="fill" style="width:45%"></div></div>
+        <div class="hero-stat-num" data-target="55">0</div>
+        <div class="hero-stat-pct">50%</div>
+        <div class="hero-stat-bar"><div class="fill" style="width:50%"></div></div>
       </div>
       <div class="hero-stat">
         <div class="hero-stat-label">Delete</div>
-        <div class="hero-stat-num" data-target="348">0</div>
-        <div class="hero-stat-pct">35%</div>
-        <div class="hero-stat-bar"><div class="fill" style="width:35%;background:var(--red)"></div></div>
+        <div class="hero-stat-num" data-target="9">0</div>
+        <div class="hero-stat-pct">8%</div>
+        <div class="hero-stat-bar"><div class="fill" style="width:8%;background:var(--red)"></div></div>
       </div>
       <div class="hero-stat">
         <div class="hero-stat-label">Archive</div>
-        <div class="hero-stat-num" data-target="181">0</div>
-        <div class="hero-stat-pct">18%</div>
-        <div class="hero-stat-bar"><div class="fill" style="width:18%;background:var(--amber)"></div></div>
+        <div class="hero-stat-num" data-target="44">0</div>
+        <div class="hero-stat-pct">40%</div>
+        <div class="hero-stat-bar"><div class="fill" style="width:40%;background:var(--amber)"></div></div>
       </div>
     </div>
 
@@ -327,134 +335,67 @@ footer { padding: 3rem 0; text-align: center; font-family: var(--mono); font-siz
         <div class="radar-tooltip" id="radarTooltip"></div>
       </div>
       <div class="radar-legend">
-        <div class="radar-legend-title">Utilization by Category</div>
+        <div class="radar-legend-title">Health by area</div>
         <div class="radar-legend-items">
           <div class="radar-legend-item"><span class="radar-dot" style="background:var(--green)"></span> Active / Healthy</div>
-          <div class="radar-legend-item"><span class="radar-dot" style="background:var(--red);opacity:0.5"></span> Dormant / Stale</div>
+          <div class="radar-legend-item"><span class="radar-dot" style="background:var(--red);opacity:0.5"></span> Stale</div>
         </div>
         <div class="radar-details" id="radarDetails">
-          <div class="radar-detail-row"><span class="radar-detail-label">Skills</span><span class="radar-detail-val">8.9%</span><span class="radar-detail-bar"><span style="width:8.9%;background:var(--green)"></span></span></div>
-          <div class="radar-detail-row"><span class="radar-detail-label">Memory</span><span class="radar-detail-val">47%</span><span class="radar-detail-bar"><span style="width:47%;background:var(--green)"></span></span></div>
-          <div class="radar-detail-row"><span class="radar-detail-label">Handoffs</span><span class="radar-detail-val">2.9%</span><span class="radar-detail-bar"><span style="width:2.9%;background:var(--green)"></span></span></div>
-          <div class="radar-detail-row"><span class="radar-detail-label">ADRs</span><span class="radar-detail-val">60%</span><span class="radar-detail-bar"><span style="width:60%;background:var(--green)"></span></span></div>
-          <div class="radar-detail-row"><span class="radar-detail-label">Docs</span><span class="radar-detail-val">16%</span><span class="radar-detail-bar"><span style="width:16%;background:var(--green)"></span></span></div>
-          <div class="radar-detail-row"><span class="radar-detail-label">Worktrees</span><span class="radar-detail-val">40%</span><span class="radar-detail-bar"><span style="width:40%;background:var(--green)"></span></span></div>
+          <div class="radar-detail-row"><span class="radar-detail-label">Memory</span><span class="radar-detail-val">70.4%</span><span class="radar-detail-bar"><span style="width:70.4%;background:var(--green)"></span></span></div>
+          <div class="radar-detail-row"><span class="radar-detail-label">Handoffs</span><span class="radar-detail-val">16.7%</span><span class="radar-detail-bar"><span style="width:16.7%;background:var(--green)"></span></span></div>
+          <div class="radar-detail-row"><span class="radar-detail-label">ADRs</span><span class="radar-detail-val">66.7%</span><span class="radar-detail-bar"><span style="width:66.7%;background:var(--green)"></span></span></div>
+          <div class="radar-detail-row"><span class="radar-detail-label">Docs</span><span class="radar-detail-val">40%</span><span class="radar-detail-bar"><span style="width:40%;background:var(--green)"></span></span></div>
+          <div class="radar-detail-row"><span class="radar-detail-label">Worktrees</span><span class="radar-detail-val">62.5%</span><span class="radar-detail-bar"><span style="width:62.5%;background:var(--green)"></span></span></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ═══ Critical Findings ═══ -->
+  <!-- ═══ Critical ═══ -->
   <section id="critical">
     <h2>Critical Findings</h2>
-    <p class="section-sub">Two issues requiring immediate attention.</p>
+    <p class="section-sub">Two issues that need attention now.</p>
 
     <div class="alert-banner critical">
       <span class="alert-icon">!</span>
       <div>
-        <strong>API Key Exposed in SaaS-Conv .env</strong>
-        <p>Plaintext <code>API_KEY</code> at <code>~/.claude/projects/.../memory/.env</code>. Permissions are 600 but it sits in a dotfile directory. Rotate key immediately, move to macOS Keychain or Secret Manager.</p>
+        <strong>API key in a memory folder</strong>
+        <p>A plaintext <code>API_KEY</code> sits in <code>~/.claude/projects/.../memory/.env</code> of sample-shop. Rotate it and move it to a secret store.</p>
       </div>
     </div>
+
     <div class="alert-banner critical">
       <span class="alert-icon">!</span>
       <div>
-        <strong>update_memory.py: 73% Failure Rate</strong>
-        <p>launchd runs 4x/day but only 27% of 232 runs succeeded. <code>MAX_TOKENS = 8192</code> is too small for 506-line MEMORY.md response &mdash; truncated mid-JSON every run. Burning ~39K input tokens per failed Sonnet call.</p>
+        <strong>MEMORY.md is near the load limit</strong>
+        <p>sample-shop's index has <code>150</code> lines. Lines after 200 are not loaded.</p>
       </div>
     </div>
   </section>
 
-  <!-- ═══ Skills ═══ -->
-  <section id="skills">
-    <h2>Skills</h2>
-    <p class="section-sub">394 installed, 35 invoked (8.9% utilization). 157 safe to remove immediately.</p>
-
-    <div class="tabs">
-      <div class="tab active" data-tab="skills-chart">Classification</div>
-      <div class="tab" data-tab="skills-top">Top Skills</div>
-      <div class="tab" data-tab="skills-table">Full Breakdown</div>
+  <!-- ═══ Skill checks ═══ -->
+  <section id="skill-checks">
+    <h2>Skill Checks</h2>
+    <p class="section-sub">Overlaps and broken entries. Skill use and cost are not in this report: run <code>/skill-doctor</code>.</p>
+    <div class="clusters">
+      <div class="cluster"><div class="cluster-title">Slides</div><div class="cluster-skills">deck-builder, slide-maker</div><div class="cluster-rec">deck-builder for .pptx, slide-maker for HTML</div></div>
+      <div class="cluster"><div class="cluster-title">Code review</div><div class="cluster-skills">review-helper, pr-checker</div><div class="cluster-rec">Keep review-helper</div></div>
     </div>
-
-    <div class="tab-panel active" id="skills-chart">
-      <div class="chart-row">
-        <div class="donut-wrap">
-          <svg viewBox="0 0 200 200" width="200" height="200">
-            <circle cx="100" cy="100" r="78" fill="none" stroke="#21262D" stroke-width="22"/>
-            <circle cx="100" cy="100" r="78" fill="none" stroke="var(--green)" stroke-width="22" stroke-dasharray="43.6 446.5" stroke-dashoffset="122.5"/>
-            <circle cx="100" cy="100" r="78" fill="none" stroke="var(--blue)" stroke-width="22" stroke-dasharray="263.2 226.9" stroke-dashoffset="78.9"/>
-            <circle cx="100" cy="100" r="78" fill="none" stroke="var(--amber)" stroke-width="22" stroke-dasharray="132.7 357.4" stroke-dashoffset="-184.3"/>
-            <circle cx="100" cy="100" r="78" fill="none" stroke="var(--purple)" stroke-width="22" stroke-dasharray="41.2 448.9" stroke-dashoffset="-317"/>
-            <circle cx="100" cy="100" r="78" fill="none" stroke="var(--red)" stroke-width="22" stroke-dasharray="21 469.1" stroke-dashoffset="-358.2"/>
-          </svg>
-          <div class="donut-center"><span class="big">8.9%</span><span class="small">utilization</span></div>
-        </div>
-        <div class="legend">
-          <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div><span class="legend-label">Active</span><span class="legend-count">35</span><span class="legend-pct">8.9%</span></div>
-          <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div><span class="legend-label">Relevant-Dormant</span><span class="legend-count">212</span><span class="legend-pct">53.7%</span></div>
-          <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div><span class="legend-label">Niche-Dormant</span><span class="legend-count">107</span><span class="legend-pct">27.1%</span></div>
-          <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div><span class="legend-label">DevOps-Dormant</span><span class="legend-count">33</span><span class="legend-pct">8.4%</span></div>
-          <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div><span class="legend-label">Not-a-Skill / Deprecated</span><span class="legend-count">17</span><span class="legend-pct">4.3%</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="tab-panel" id="skills-top">
-      <div class="bar-chart">
-        <div class="bar-row"><span class="bar-label">claudeception</span><div class="bar-track"><div class="bar-fill" data-width="100" style="background:var(--ink)"></div></div><span class="bar-value">38</span></div>
-        <div class="bar-row"><span class="bar-label">review-toolkit</span><div class="bar-track"><div class="bar-fill" data-width="94.7" style="background:var(--ink)"></div></div><span class="bar-value">36</span></div>
-        <div class="bar-row"><span class="bar-label">session-handoff</span><div class="bar-track"><div class="bar-fill" data-width="92.1" style="background:var(--ink)"></div></div><span class="bar-value">35</span></div>
-        <div class="bar-row"><span class="bar-label">publish-skill</span><div class="bar-track"><div class="bar-fill" data-width="42.1" style="background:var(--ink-2)"></div></div><span class="bar-value">16</span></div>
-        <div class="bar-row"><span class="bar-label">plan-review-integrator</span><div class="bar-track"><div class="bar-fill" data-width="31.6" style="background:var(--ink-2)"></div></div><span class="bar-value">12</span></div>
-        <div class="bar-row"><span class="bar-label">frontend-design</span><div class="bar-track"><div class="bar-fill" data-width="26.3" style="background:var(--ink-2)"></div></div><span class="bar-value">10</span></div>
-        <div class="bar-row"><span class="bar-label">brainstorming</span><div class="bar-track"><div class="bar-fill" data-width="23.7" style="background:var(--ink-3)"></div></div><span class="bar-value">9</span></div>
-        <div class="bar-row"><span class="bar-label">skill-creator</span><div class="bar-track"><div class="bar-fill" data-width="18.4" style="background:var(--ink-3)"></div></div><span class="bar-value">7</span></div>
-        <div class="bar-row"><span class="bar-label">update-config</span><div class="bar-track"><div class="bar-fill" data-width="18.4" style="background:var(--ink-3)"></div></div><span class="bar-value">7</span></div>
-        <div class="bar-row"><span class="bar-label">find-skills</span><div class="bar-track"><div class="bar-fill" data-width="13.2" style="background:var(--ink-4)"></div></div><span class="bar-value">5</span></div>
-        <div class="bar-row"><span class="bar-label">schliff:analyze</span><div class="bar-track"><div class="bar-fill" data-width="13.2" style="background:var(--ink-4)"></div></div><span class="bar-value">5</span></div>
-        <div class="bar-row"><span class="bar-label">ai-trust-evaluation</span><div class="bar-track"><div class="bar-fill" data-width="13.2" style="background:var(--ink-4)"></div></div><span class="bar-value">5</span></div>
-      </div>
-      <p style="font-family:var(--mono);font-size:0.72rem;color:var(--ink-4);margin-top:0.75rem;">+ 23 more skills with 1&ndash;3 invocations each</p>
-    </div>
-
-    <div class="tab-panel" id="skills-table">
-      <table>
-        <thead><tr><th>Category</th><th>Count</th><th>%</th><th>Action</th></tr></thead>
+    <table>
+        <thead><tr><th>Skill or folder</th><th>Problem</th><th>Action</th></tr></thead>
         <tbody>
-          <tr><td>Active</td><td class="mono">35</td><td class="mono">8.9%</td><td><span class="badge badge-green">Keep</span></td></tr>
-          <tr><td>Relevant-Dormant</td><td class="mono">212</td><td class="mono">53.7%</td><td><span class="badge badge-green">Keep</span> review triggers</td></tr>
-          <tr><td>Niche-Dormant (bio/quantum)</td><td class="mono">107</td><td class="mono">27.1%</td><td><span class="badge badge-red">Uninstall</span></td></tr>
-          <tr><td>DevOps-Dormant (IaC/CI)</td><td class="mono">33</td><td class="mono">8.4%</td><td><span class="badge badge-red">Uninstall</span></td></tr>
-          <tr><td>Not-a-Skill (repos, workspaces)</td><td class="mono">14</td><td class="mono">3.5%</td><td><span class="badge badge-red">Clean up</span></td></tr>
-          <tr><td>Deprecated (merged into other skills)</td><td class="mono">3</td><td class="mono">0.8%</td><td><span class="badge badge-red">Remove</span></td></tr>
-          <tr><td>Adware (offer-k-dense-web)</td><td class="mono">1</td><td class="mono">0.3%</td><td><span class="badge badge-red">Remove</span></td></tr>
+          <tr><td><code>scratch-workspace</code></td><td>Folder without SKILL.md</td><td>Move it out of skills/</td></tr>
+          <tr><td><code>session-greeter</code></td><td>Says "ALWAYS run"</td><td>Narrow its description</td></tr>
+          <tr><td><code>old-reporting</code></td><td>Marked deprecated</td><td>Remove</td></tr>
+          <tr><td><code>long-helper</code></td><td>Description is over the 1,536-character cap</td><td>Trim it</td></tr>
         </tbody>
       </table>
-    </div>
-  </section>
-
-  <!-- ═══ Overlaps ═══ -->
-  <section id="overlaps">
-    <h2>Trigger Overlaps</h2>
-    <p class="section-sub">10 clusters where multiple skills compete for the same phrases.</p>
-    <div class="clusters">
-      <div class="cluster"><div class="cluster-title">Writing</div><div class="cluster-skills">paper-write, paper-writing, scientific-writing, writing</div><div class="cluster-rec">Keep paper-writing + writing</div></div>
-      <div class="cluster"><div class="cluster-title">Slides / PPTX</div><div class="cluster-skills">pptx, pptx-generator, slides, pptx-posters, scientific-slides, paper-slides</div><div class="cluster-rec">Keep pptx + slides</div></div>
-      <div class="cluster"><div class="cluster-title">arXiv</div><div class="cluster-skills">arxiv, arxiv-database</div><div class="cluster-rec">Keep arxiv (has PDF download)</div></div>
-      <div class="cluster"><div class="cluster-title">Git Worktree</div><div class="cluster-skills">git-worktree, using-git-worktrees</div><div class="cluster-rec">Keep using-git-worktrees</div></div>
-      <div class="cluster"><div class="cluster-title">Auto-Review</div><div class="cluster-skills">auto-review-loop, auto-review-loop-llm, auto-review-loop-minimax</div><div class="cluster-rec">Keep loop + llm variant</div></div>
-      <div class="cluster"><div class="cluster-title">LFG</div><div class="cluster-skills">lfg, slfg</div><div class="cluster-rec">Keep slfg (superset)</div></div>
-      <div class="cluster"><div class="cluster-title">CE Work</div><div class="cluster-skills">ce-work, ce-work-beta</div><div class="cluster-rec">Merge beta into ce-work</div></div>
-      <div class="cluster"><div class="cluster-title">Brainstorming</div><div class="cluster-skills">brainstorming, scientific-brainstorming, ce-brainstorm</div><div class="cluster-rec">Keep brainstorming (active)</div></div>
-      <div class="cluster"><div class="cluster-title">Image Gen</div><div class="cluster-skills">generate-image, gemini-imagegen</div><div class="cluster-rec">Keep both (different backends)</div></div>
-      <div class="cluster"><div class="cluster-title">Research</div><div class="cluster-skills">deep-research, parallel-web, perplexity-search, research-lookup</div><div class="cluster-rec">Keep all (complementary)</div></div>
-    </div>
   </section>
 
   <!-- ═══ Memory ═══ -->
   <section id="memory">
     <h2>Memory &amp; Lessons</h2>
-    <p class="section-sub">19 memory files in the primary project. 6 feedback files, all with valid frontmatter.</p>
+    <p class="section-sub">Sample of the files in one project.</p>
 
     <div class="tabs">
       <div class="tab active" data-tab="mem-files">Files</div>
@@ -465,23 +406,10 @@ footer { padding: 3rem 0; text-align: center; font-family: var(--mono); font-siz
       <table>
         <thead><tr><th>File</th><th>Status</th><th>Sessions</th><th>Action</th></tr></thead>
         <tbody>
-          <tr><td><code>project_2026_goals</code></td><td><span class="badge badge-green">Active</span></td><td class="mono">6</td><td>Keep</td></tr>
-          <tr><td><code>project_ccaf_study</code></td><td><span class="badge badge-green">Active</span></td><td class="mono">2</td><td>Keep (exam May 1)</td></tr>
-          <tr><td><code>project_adaptive_study_tool</code></td><td><span class="badge badge-amber">Behind</span></td><td class="mono">2</td><td>Update</td></tr>
-          <tr><td><code>feedback_schliff_composability</code></td><td><span class="badge badge-green">Active</span></td><td class="mono">6</td><td>Keep</td></tr>
-          <tr><td><code>feedback_ab_test_skill_changes</code></td><td><span class="badge badge-green">Active</span></td><td class="mono">6</td><td>Keep</td></tr>
-          <tr><td><code>feedback_version_bump_checklist</code></td><td><span class="badge badge-green">Active</span></td><td class="mono">5</td><td>Keep</td></tr>
-          <tr><td><code>feedback_schliff_trim_constraints</code></td><td><span class="badge badge-green">Active</span></td><td class="mono">5</td><td>Keep</td></tr>
-          <tr><td><code>feedback_phase_numbering</code></td><td><span class="badge badge-green">Active</span></td><td class="mono">4</td><td>Keep</td></tr>
-          <tr><td><code>feedback_voltagent_patterns</code></td><td><span class="badge badge-green">Active</span></td><td class="mono">3</td><td>Keep</td></tr>
-          <tr><td><code>reference_autoresearch_tools</code></td><td><span class="badge badge-green">Active</span></td><td class="mono">10</td><td>Keep</td></tr>
-          <tr><td><code>reference_awesome_cc_scan</code></td><td><span class="badge badge-amber">Stale</span></td><td class="mono">9</td><td>Update or archive</td></tr>
-          <tr><td><code>project_subagent_parallel</code></td><td><span class="badge badge-blue">Done</span></td><td class="mono">10</td><td>Archive</td></tr>
-          <tr><td><code>project_portfolio_migration</code></td><td><span class="badge badge-blue">Done</span></td><td class="mono">1</td><td>Archive</td></tr>
-          <tr><td><code>project_agent_review_v26</code></td><td><span class="badge badge-red">Severely stale</span></td><td class="mono">6</td><td>Rewrite or archive</td></tr>
-          <tr><td><code>project_autoresearch_saas-conv</code></td><td><span class="badge badge-amber">Stale</span></td><td class="mono">9</td><td>Mark deferred</td></tr>
-          <tr><td><code>project_aris_install</code></td><td><span class="badge badge-amber">Stale</span></td><td class="mono">7</td><td>Add note</td></tr>
-          <tr><td><code>project_tier1_tools</code></td><td><span class="badge badge-amber">Stale</span></td><td class="mono">9</td><td>Add date note</td></tr>
+          <tr><td><code>project_checkout_goals</code></td><td><span class="badge badge-green">Active</span></td><td class="mono">6</td><td>Keep</td></tr>
+          <tr><td><code>feedback_test_before_commit</code></td><td><span class="badge badge-green">Active</span></td><td class="mono">5</td><td>Keep</td></tr>
+          <tr><td><code>reference_payment_api</code></td><td><span class="badge badge-amber">Stale</span></td><td class="mono">9</td><td>Update or archive</td></tr>
+          <tr><td><code>project_search_rewrite</code></td><td><span class="badge badge-blue">Done</span></td><td class="mono">8</td><td>Archive</td></tr>
         </tbody>
       </table>
     </div>
@@ -490,11 +418,8 @@ footer { padding: 3rem 0; text-align: center; font-family: var(--mono); font-siz
       <table>
         <thead><tr><th>Store</th><th>Entries</th><th>Lines</th><th>Issues</th></tr></thead>
         <tbody>
-          <tr><td>axioms.md</td><td class="mono">18</td><td class="mono">52</td><td><span class="badge badge-green">Clean</span></td></tr>
-          <tr><td>lessons.md (global)</td><td class="mono">158</td><td class="mono">1,406</td><td>14 suffixed entries out-of-order; 3 gaps</td></tr>
-          <tr><td>SaaS-Conv lessons</td><td class="mono">88</td><td class="mono">913</td><td>Properly scoped</td></tr>
-          <tr><td>Retail lessons</td><td class="mono">222</td><td class="mono">1,012</td><td>Properly scoped; 59 memory files</td></tr>
-          <tr class="row-total"><td>Combined</td><td class="mono">486</td><td class="mono">3,383</td><td></td></tr>
+          <tr><td>axioms.md</td><td class="mono">12</td><td class="mono">40</td><td><span class="badge badge-green">Clean</span></td></tr>
+          <tr><td>lessons.md (global)</td><td class="mono">30</td><td class="mono">260</td><td>2 entries out of order</td></tr>
         </tbody>
       </table>
     </div>
@@ -503,23 +428,21 @@ footer { padding: 3rem 0; text-align: center; font-family: var(--mono); font-siz
   <!-- ═══ Handoffs ═══ -->
   <section id="handoffs">
     <h2>Session Handoffs</h2>
-    <p class="section-sub">313 files across 3 projects. 292 are archivable or deletable. 167 are worktree duplicates.</p>
+    <p class="section-sub">30 files across 2 projects. 25 are archivable or deletable.</p>
     <table>
-      <thead><tr><th>Project</th><th>Total</th><th>Historical</th><th>Orphaned</th><th>Current</th><th>Archivable</th></tr></thead>
-      <tbody>
-        <tr><td><strong>Retail</strong></td><td class="mono">67</td><td class="mono">51</td><td class="mono">5</td><td class="mono">5</td><td class="mono">56</td></tr>
-        <tr><td><strong>Sample-Deck</strong></td><td class="mono">10</td><td class="mono">9</td><td class="mono">1</td><td class="mono">0</td><td class="mono">10</td></tr>
-        <tr><td><strong>SaaS-Conv (main)</strong></td><td class="mono">69</td><td class="mono">54</td><td class="mono">5</td><td class="mono">4</td><td class="mono">60</td></tr>
-        <tr class="row-highlight"><td><strong>SaaS-Conv (3 worktrees)</strong></td><td class="mono">167</td><td class="mono">167</td><td class="mono">&mdash;</td><td class="mono">0</td><td class="mono">167</td></tr>
-        <tr class="row-total"><td><strong>Total</strong></td><td class="mono">313</td><td class="mono">281</td><td class="mono">11</td><td class="mono">9</td><td class="mono">293</td></tr>
-      </tbody>
-    </table>
+        <thead><tr><th>Project</th><th>Total</th><th>Historical</th><th>Orphaned</th><th>Current</th><th>Archivable</th></tr></thead>
+        <tbody>
+          <tr><td><strong>sample-shop</strong></td><td class="mono">22</td><td class="mono">17</td><td class="mono">2</td><td class="mono">3</td><td class="mono">19</td></tr>
+          <tr><td><strong>sample-blog</strong></td><td class="mono">8</td><td class="mono">5</td><td class="mono">1</td><td class="mono">2</td><td class="mono">6</td></tr>
+          <tr class="row-total"><td><strong>Total</strong></td><td class="mono">30</td><td class="mono">22</td><td class="mono">3</td><td class="mono">5</td><td class="mono">25</td></tr>
+        </tbody>
+      </table>
   </section>
 
   <!-- ═══ ADRs ═══ -->
   <section id="adrs">
     <h2>ADRs &amp; Documentation</h2>
-    <p class="section-sub">80 files across 5 categories. ADR data integrity issues found.</p>
+    <p class="section-sub">37 files across 5 categories.</p>
 
     <div class="tabs">
       <div class="tab active" data-tab="adr-issues">ADR Issues</div>
@@ -530,11 +453,8 @@ footer { padding: 3rem 0; text-align: center; font-family: var(--mono); font-siz
       <table>
         <thead><tr><th>Issue</th><th>Severity</th><th>Details</th></tr></thead>
         <tbody>
-          <tr><td>ADR-0014 duplicate of ADR-0012</td><td><span class="badge badge-red">P0</span></td><td>File <code>0014-a24-enriched-primary-spec.md</code> has identical content to ADR-0012 (A10b). Copy-paste error.</td></tr>
-          <tr><td>19 broken links in README</td><td><span class="badge badge-red">P0</span></td><td>Shortened filenames in README don&rsquo;t match actual files. 19 of 35 links broken.</td></tr>
-          <tr><td>ADR-0010 not marked Superseded</td><td><span class="badge badge-amber">P1</span></td><td>Still says &ldquo;Accepted&rdquo; despite being superseded by ADR-0012.</td></tr>
-          <tr><td>ADR-0017, 0026 still Proposed</td><td><span class="badge badge-amber">P1</span></td><td>Both superseded by SCA (ADR-0018/0021). Should be Superseded.</td></tr>
-          <tr><td>ADR-0025 status mismatch</td><td><span class="badge badge-blue">P2</span></td><td>README says &ldquo;Identified&rdquo;, file says &ldquo;Resolved&rdquo;.</td></tr>
+          <tr><td>ADR-0003 not marked Superseded</td><td><span class="badge badge-amber">P1</span></td><td>ADR-0007 replaces it; it still says &ldquo;Accepted&rdquo;.</td></tr>
+          <tr><td>Broken link in the ADR index</td><td><span class="badge badge-blue">P2</span></td><td>The index names a file that was renamed.</td></tr>
         </tbody>
       </table>
     </div>
@@ -543,12 +463,12 @@ footer { padding: 3rem 0; text-align: center; font-family: var(--mono); font-siz
       <table>
         <thead><tr><th>Category</th><th>Total</th><th>Active</th><th>Historical</th><th>Stale</th></tr></thead>
         <tbody>
-          <tr><td>ADRs</td><td class="mono">35</td><td class="mono">23</td><td class="mono">9</td><td class="mono">3</td></tr>
-          <tr><td>Plans</td><td class="mono">11</td><td class="mono">4</td><td class="mono">7</td><td class="mono">0</td></tr>
-          <tr><td>Reviews</td><td class="mono">17</td><td class="mono">3</td><td class="mono">14</td><td class="mono">0</td></tr>
-          <tr><td>Findings</td><td class="mono">8</td><td class="mono">0</td><td class="mono">8</td><td class="mono">0</td></tr>
-          <tr><td>Tasks</td><td class="mono">9</td><td class="mono">0</td><td class="mono">7</td><td class="mono">2</td></tr>
-          <tr class="row-total"><td>Total</td><td class="mono">80</td><td class="mono">30</td><td class="mono">45</td><td class="mono">5</td></tr>
+          <tr><td>ADRs</td><td class="mono">12</td><td class="mono">8</td><td class="mono">3</td><td class="mono">1</td></tr>
+          <tr><td>Plans</td><td class="mono">8</td><td class="mono">4</td><td class="mono">4</td><td class="mono">0</td></tr>
+          <tr><td>Reviews</td><td class="mono">7</td><td class="mono">2</td><td class="mono">5</td><td class="mono">0</td></tr>
+          <tr><td>Findings</td><td class="mono">6</td><td class="mono">3</td><td class="mono">3</td><td class="mono">0</td></tr>
+          <tr><td>Tasks</td><td class="mono">4</td><td class="mono">1</td><td class="mono">2</td><td class="mono">1</td></tr>
+          <tr class="row-total"><td>Total</td><td class="mono">37</td><td class="mono">18</td><td class="mono">17</td><td class="mono">2</td></tr>
         </tbody>
       </table>
     </div>
@@ -557,64 +477,35 @@ footer { padding: 3rem 0; text-align: center; font-family: var(--mono); font-siz
   <!-- ═══ Cross-Project ═══ -->
   <section id="cross-project">
     <h2>Cross-Project Memory</h2>
-    <p class="section-sub">185 memory files across 9 projects, totaling 1.49 MB.</p>
+    <p class="section-sub">40 memory files across 3 projects.</p>
     <table>
-      <thead><tr><th>Project</th><th>Files</th><th>Disk</th><th>Status</th><th>Key Issue</th></tr></thead>
-      <tbody>
-        <tr class="row-highlight"><td><strong>SaaS-Conv</strong></td><td class="mono">56</td><td class="mono">688 KB</td><td><span class="badge badge-red">P0</span></td><td>API key in .env; 73% script failure; MEMORY.md 506 lines; 13 stale checkpoints</td></tr>
-        <tr><td><strong>Retail</strong></td><td class="mono">59</td><td class="mono">488 KB</td><td><span class="badge badge-amber">P1</span></td><td>40 feedback files; 4 standalone sessions to merge</td></tr>
-        <tr><td><strong>Documents</strong></td><td class="mono">18</td><td class="mono">72 KB</td><td><span class="badge badge-green">OK</span></td><td>Already audited</td></tr>
-        <tr><td><strong>review-toolkit</strong></td><td class="mono">15</td><td class="mono">96 KB</td><td><span class="badge badge-blue">P2</span></td><td>1 shipped file still present</td></tr>
-        <tr><td><strong>sample-deck</strong></td><td class="mono">14</td><td class="mono">56 KB</td><td><span class="badge badge-green">Active</span></td><td>Deadline tomorrow &mdash; leave alone</td></tr>
-        <tr><td><strong>home (~)</strong></td><td class="mono">9</td><td class="mono">36 KB</td><td><span class="badge badge-blue">P2</span></td><td>1 duplicate feedback file</td></tr>
-        <tr><td><strong>sample-b</strong></td><td class="mono">7</td><td class="mono">28 KB</td><td><span class="badge badge-green">OK</span></td><td>Dormant, small footprint</td></tr>
-        <tr><td><strong>Client-C-handover</strong></td><td class="mono">4</td><td class="mono">16 KB</td><td><span class="badge badge-blue">Done</span></td><td>Completed project, archive entirely</td></tr>
-        <tr><td><strong>int-causal-impact</strong></td><td class="mono">3</td><td class="mono">12 KB</td><td><span class="badge badge-red">Redundant</span></td><td>Duplicate of Retail &mdash; delete all 3 files</td></tr>
-      </tbody>
-    </table>
+        <thead><tr><th>Project</th><th>Files</th><th>Status</th><th>Key Issue</th></tr></thead>
+        <tbody>
+          <tr><td><strong>sample-shop</strong></td><td class="mono">24</td><td><span class="badge badge-red">P0</span></td><td>API key in .env; long MEMORY.md</td></tr>
+          <tr><td><strong>sample-blog</strong></td><td class="mono">10</td><td><span class="badge badge-amber">P1</span></td><td>2 files without frontmatter</td></tr>
+          <tr><td><strong>home (~)</strong></td><td class="mono">6</td><td><span class="badge badge-green">OK</span></td><td>None</td></tr>
+        </tbody>
+      </table>
   </section>
 
   <!-- ═══ Worktrees ═══ -->
   <section id="worktrees">
-    <h2>Worktrees &amp; Automation</h2>
-    <p class="section-sub">12 stale worktrees consuming 154 MB. Data provenance files are healthy.</p>
-
-    <div class="tabs">
-      <div class="tab active" data-tab="wt-list">Worktrees</div>
-      <div class="tab" data-tab="wt-auto">Automation</div>
-    </div>
-
-    <div class="tab-panel active" id="wt-list">
-      <table>
-        <thead><tr><th>Repo</th><th>Count</th><th>Disk</th><th>Status</th></tr></thead>
+    <h2>Worktrees</h2>
+    <p class="section-sub">4 worktrees; 2 are on merged branches.</p>
+    <table>
+        <thead><tr><th>Repo</th><th>Count</th><th>Status</th></tr></thead>
         <tbody>
-          <tr><td>review-toolkit</td><td class="mono">8</td><td class="mono">75 MB</td><td>All branches merged. <code>eloquent-clarke</code> (57 MB) is largest.</td></tr>
-          <tr><td>SaaS-Conv</td><td class="mono">3</td><td class="mono">45 MB</td><td>Completed feature branches (S77-78b, merged)</td></tr>
-          <tr><td>marketing-dashboard</td><td class="mono">1</td><td class="mono">21 MB</td><td>Stale 36 days, clean</td></tr>
-          <tr><td>Retail</td><td class="mono">1</td><td class="mono">18 MB</td><td>Duplicate data/provenance files</td></tr>
-          <tr class="row-total"><td>Total</td><td class="mono">13</td><td class="mono">~154 MB</td><td>All reclaimable</td></tr>
+          <tr><td>sample-shop</td><td class="mono">3</td><td>2 merged, 1 unmerged (5 days)</td></tr>
+          <tr><td>sample-blog</td><td class="mono">1</td><td>Unmerged (2 days)</td></tr>
+          <tr class="row-total"><td>Total</td><td class="mono">4</td><td>Lifecycle score 62.5%</td></tr>
         </tbody>
       </table>
-    </div>
-
-    <div class="tab-panel" id="wt-auto">
-      <table>
-        <thead><tr><th>Component</th><th>Status</th><th>Details</th></tr></thead>
-        <tbody>
-          <tr><td><code>update_memory.py</code></td><td><span class="badge badge-red">Failing</span></td><td>73% failure rate. MAX_TOKENS=8192 too small.</td></tr>
-          <tr><td>launchd job</td><td><span class="badge badge-amber">Running</span></td><td>4x/day weekdays. Exit code 1 (last failed).</td></tr>
-          <tr><td><code>.env</code></td><td><span class="badge badge-red">Risk</span></td><td>Plaintext API key. chmod 600.</td></tr>
-          <tr><td>Scheduled tasks</td><td><span class="badge badge-green">N/A</span></td><td>No Claude scheduled tasks configured.</td></tr>
-          <tr><td>Data provenance</td><td><span class="badge badge-green">Healthy</span></td><td>4 files, all valid, sources active.</td></tr>
-        </tbody>
-      </table>
-    </div>
   </section>
 
   <!-- ═══ Recommendations ═══ -->
   <section id="recommendations">
     <h2>Recommendations</h2>
-    <p class="section-sub">All actions unified by priority across both audit phases.</p>
+    <p class="section-sub">All actions by priority.</p>
 
     <div class="tabs">
       <div class="tab active" data-tab="rec-p0">P0 &mdash; Now</div>
@@ -624,41 +515,22 @@ footer { padding: 3rem 0; text-align: center; font-family: var(--mono); font-siz
 
     <div class="tab-panel active" id="rec-p0">
       <div class="cards">
-        <div class="card priority-p0"><div class="card-label">Security</div><div class="card-title">Rotate API key in SaaS-Conv .env</div><div class="card-body">Plaintext <code>[REDACTED]</code>. Move to Keychain or Secret Manager.</div><div class="card-footer">Impact: Eliminate security risk</div></div>
-        <div class="card priority-p0"><div class="card-label">Broken</div><div class="card-title">Fix update_memory.py token limit</div><div class="card-body">Change MAX_TOKENS 8192 &rarr; 16384+. Trim MEMORY.md from 506 to ~100 lines.</div><div class="card-footer">Impact: Fix 73% failure rate</div></div>
-        <div class="card priority-p0"><div class="card-label">Data integrity</div><div class="card-title">Fix ADR-0014 duplicate content</div><div class="card-body">File is a copy-paste of ADR-0012. Write real A24 content or delete.</div><div class="card-footer">Impact: Fix corrupted ADR</div></div>
-        <div class="card priority-p0"><div class="card-label">Data integrity</div><div class="card-title">Fix 19 broken ADR README links</div><div class="card-body">Shortened filenames don&rsquo;t match actual files. Update all links.</div><div class="card-footer">Impact: Fix navigability</div></div>
-        <div class="card priority-p0"><div class="card-label">Skills</div><div class="card-title">Remove deprecated + adware skills</div><div class="card-body">3 deprecated (merged into causal-impact-campaign) + offer-k-dense-web (adware).</div><div class="card-footer">Impact: Remove dead code + stop injection</div></div>
-        <div class="card priority-p0"><div class="card-label">Skills</div><div class="card-title">Clean 14 non-skill entries</div><div class="card-body">.DS_Store, README_TEMPLATE.md, 5 workspace dirs, 5 cloned repos.</div><div class="card-footer">Impact: Reduce noise</div></div>
+        <div class="card priority-p0"><div class="card-label">Security</div><div class="card-title">Rotate the API key</div><div class="card-body">Plaintext key in a memory folder. Move it to a secret store.</div><div class="card-footer">Impact: Removes a security risk</div></div>
       </div>
     </div>
 
     <div class="tab-panel" id="rec-p1">
       <div class="cards">
-        <div class="card priority-p1"><div class="card-label">Skills</div><div class="card-title">Uninstall 107 niche-dormant skills</div><div class="card-body">Bio/chem databases, quantum computing, wet-lab integrations. ~27% reduction.</div><div class="card-footer">Impact: Faster skill loading</div></div>
-        <div class="card priority-p1"><div class="card-label">Skills</div><div class="card-title">Uninstall 33 devops-dormant skills</div><div class="card-body">Terraform, Helm, K8s, Ansible generators and validators.</div><div class="card-footer">Impact: ~8% reduction</div></div>
-        <div class="card priority-p1"><div class="card-label">Worktrees</div><div class="card-title">Clean 9 stale worktrees (score: 40%)</div><div class="card-body">6 on merged branches (NEEDS_CLEANUP), 3 abandoned &gt;14 days (ABANDONED). 3 SaaS-Conv worktrees are actively used (EXPECTED). Reclaims ~124 MB.</div><div class="card-footer">Impact: Lifecycle score 40% &rarr; 100%</div></div>
-        <div class="card priority-p1"><div class="card-label">Memory</div><div class="card-title">Archive 13 SaaS-Conv session checkpoints</div><div class="card-body">All from Mar 3-23, superseded by MEMORY.md and sessions_archive.</div><div class="card-footer">Impact: 100 KB, reduce clutter</div></div>
-        <div class="card priority-p1"><div class="card-label">Handoffs</div><div class="card-title">Delete 167 worktree handoff duplicates</div><div class="card-body">3 SaaS-Conv worktrees each have near-complete copies of handoffs.</div><div class="card-footer">Impact: 1.8 MB pure waste</div></div>
-        <div class="card priority-p1"><div class="card-label">Handoffs</div><div class="card-title">Delete 11 orphaned prompts</div><div class="card-body">Session prompts never used or produced non-standard output.</div><div class="card-footer">Impact: Reduce confusion</div></div>
-        <div class="card priority-p1"><div class="card-label">ADRs</div><div class="card-title">Update ADR supersession chains</div><div class="card-body">Mark 0010, 0017, 0026 as Superseded. Fix 0025 status mismatch.</div><div class="card-footer">Impact: ADR integrity</div></div>
-        <div class="card priority-p1"><div class="card-label">Memory</div><div class="card-title">Merge Retail standalone session files</div><div class="card-body">session18/19/20 + sessions_8_17_summary into archive.</div><div class="card-footer">Impact: 4 files consolidated</div></div>
-        <div class="card priority-p1"><div class="card-label">Hygiene</div><div class="card-title">Prune axioms.md from 18 to 12</div><div class="card-body">18 items exceeds Cowan cap of 12. Identify 6 least-triggered axioms to demote back to lessons.md.</div><div class="card-footer">Impact: Reduce cognitive load on every session</div></div>
-        <div class="card priority-p1"><div class="card-label">Hygiene</div><div class="card-title">Add frontmatter to 7 memory files</div><div class="card-body">2 SaaS-Conv + 5 Retail files missing YAML frontmatter (name, description, type). Required for tiered loading.</div><div class="card-footer">Impact: 93% &rarr; 100% frontmatter compliance</div></div>
+        <div class="card priority-p1"><div class="card-label">Worktrees</div><div class="card-title">Remove 2 merged worktrees</div><div class="card-body">Both branches are already on the main branch.</div><div class="card-footer">Impact: Lifecycle score 62.5% &rarr; 100%</div></div>
+        <div class="card priority-p1"><div class="card-label">ADRs</div><div class="card-title">Mark ADR-0003 Superseded</div><div class="card-body">Link it to ADR-0007 in both directions.</div><div class="card-footer">Impact: Readers stop following an old decision</div></div>
+        <div class="card priority-p1"><div class="card-label">Memory</div><div class="card-title">Add frontmatter to 2 files</div><div class="card-body">name, description and type.</div><div class="card-footer">Impact: Files can be loaded by tier</div></div>
       </div>
     </div>
 
     <div class="tab-panel" id="rec-p2">
       <div class="cards">
-        <div class="card priority-p2"><div class="card-label">Handoffs</div><div class="card-title">Archive ~114 historical handoffs</div><div class="card-body">63 completed handoffs + 51 spent prompts. Move to archive/ subdirs.</div><div class="card-footer">Impact: Clean directories</div></div>
-        <div class="card priority-p2"><div class="card-label">Memory</div><div class="card-title">Delete redundant project memories</div><div class="card-body">int-causal-impact (3 files), Client-C-handover (4 files), duplicate feedback in home.</div><div class="card-footer">Impact: 8 files removed</div></div>
-        <div class="card priority-p2"><div class="card-label">Skills</div><div class="card-title">Merge duplicate skill clusters</div><div class="card-body">Writing, slides, git worktree, auto-review, CE work pairs.</div><div class="card-footer">Impact: Fewer trigger conflicts</div></div>
-        <div class="card priority-p2"><div class="card-label">Lessons</div><div class="card-title">Reorder global lessons.md</div><div class="card-body">Move 133b/134b near parent lessons. Fix 3 numbering gaps.</div><div class="card-footer">Impact: Better navigability</div></div>
-        <div class="card priority-p2"><div class="card-label">Memory</div><div class="card-title">Review 40 Retail feedback files</div><div class="card-body">High count &mdash; some may be baked into lessons.md already.</div><div class="card-footer">Impact: ~10-15 file reduction</div></div>
-        <div class="card priority-p2"><div class="card-label">Skills</div><div class="card-title">Build session analytics script</div><div class="card-body">~100 lines Python to parse JSONL &rarr; skill usage report.</div><div class="card-footer">Impact: Ongoing usage visibility</div></div>
-        <div class="card priority-p2"><div class="card-label">Hygiene</div><div class="card-title">Triage 336 behavioral overrides in lessons</div><div class="card-body">111 ALWAYS/NEVER/MUST in global, 74 in SaaS-Conv, 151 in Retail. Identify candidates for axiom promotion (two-incident rule).</div><div class="card-footer">Impact: Surface buried rules to T0</div></div>
-        <div class="card priority-p2"><div class="card-label">Hygiene</div><div class="card-title">Compress 6 SaaS-Conv session checkpoints</div><div class="card-body">6 files meet memory-hygiene thresholds: &gt;30 days old AND &gt;50 lines AND unreferenced from MEMORY.md.</div><div class="card-footer">Impact: Reduce session file bloat</div></div>
-        <div class="card priority-p2"><div class="card-label">Hygiene</div><div class="card-title">Run memory-hygiene for codebase contradictions</div><div class="card-body">Spot-check found 0 contradictions, but a full pass should verify all memory claims against requirements.txt / pyproject.toml.</div><div class="card-footer">Impact: Prevent stale library references</div></div>
+        <div class="card priority-p2"><div class="card-label">Handoffs</div><div class="card-title">Archive 20 historical handoffs</div><div class="card-body">Move them to an archive/ folder.</div><div class="card-footer">Impact: Clean directories</div></div>
+        <div class="card priority-p2"><div class="card-label">Skills</div><div class="card-title">Separate the overlapping triggers</div><div class="card-body">Slides and code review each have two skills on the same phrases.</div><div class="card-footer">Impact: Fewer wrong skills fire</div></div>
       </div>
     </div>
   </section>
@@ -666,60 +538,34 @@ footer { padding: 3rem 0; text-align: center; font-family: var(--mono); font-siz
   <!-- ═══ Cleanup Script ═══ -->
   <section id="script">
     <h2>Cleanup Script</h2>
-    <p class="section-sub">Ready-to-run commands for P0 skill cleanup. Review before executing.</p>
-    <div class="code-block"><span class="c"># Remove deprecated skills</span>
-<span class="k">rm</span> <span class="s">-rf ~/.claude/skills/bsts-placebo-calibration</span>
-<span class="k">rm</span> <span class="s">-rf ~/.claude/skills/causalpy-wrapper-debug</span>
-<span class="k">rm</span> <span class="s">-rf ~/.claude/skills/permutation-validation</span>
+    <p class="section-sub">Example commands. Review each one before running it.</p>
+    <div class="code-block"><span class="c"># Merged worktrees (git refuses if there are uncommitted changes)</span>
+<span class="k">git</span> <span class="s">worktree remove .claude/worktrees/checkout-fix</span>
+<span class="k">git</span> <span class="s">worktree remove .claude/worktrees/search-rewrite</span>
 
-<span class="c"># Remove adware</span>
-<span class="k">rm</span> <span class="s">-rf ~/.claude/skills/offer-k-dense-web</span>
-
-<span class="c"># Clean up non-skill entries</span>
-<span class="k">rm</span> <span class="s">-f ~/.claude/skills/.DS_Store</span>
-<span class="k">rm</span> <span class="s">-f ~/.claude/skills/README_TEMPLATE.md</span>
-<span class="k">rm</span> <span class="s">-rf ~/.claude/skills/review-toolkit-workspace</span>
-<span class="k">rm</span> <span class="s">-rf ~/.claude/skills/causal-impact-campaign-workspace</span>
-<span class="k">rm</span> <span class="s">-rf ~/.claude/skills/claude-statusline-workspace</span>
-<span class="k">rm</span> <span class="s">-rf ~/.claude/skills/client-proposal-slide-workspace</span>
-<span class="k">rm</span> <span class="s">-rf ~/.claude/skills/skill-creator-workspace</span>
-
-<span class="c"># Move cloned repos out of skills/</span>
-<span class="k">mv</span> <span class="s">~/.claude/skills/autoresearch-claude-code ~/Documents/</span>
-<span class="k">mv</span> <span class="s">~/.claude/skills/design-for-ai ~/Documents/</span>
-<span class="k">mv</span> <span class="s">~/.claude/skills/skills-codex ~/Documents/</span>
-<span class="k">mv</span> <span class="s">~/.claude/skills/skills-codex-claude-review ~/Documents/</span>
-<span class="k">mv</span> <span class="s">~/.claude/skills/skills-codex-gemini-review ~/Documents/</span>
-<span class="k">mv</span> <span class="s">~/.claude/skills/ui-ux-pro-max ~/Documents/</span>
-<span class="k">mv</span> <span class="s">~/.claude/skills/shared-references ~/Documents/</span></div>
+<span class="c"># Archive finished handoffs</span>
+<span class="k">mkdir</span> <span class="s">-p docs/handoffs/archive</span>
+<span class="k">git</span> <span class="s">mv docs/handoffs/2026-01-checkout.md docs/handoffs/archive/</span></div>
   </section>
 
   <!-- ═══ Grand Summary ═══ -->
   <section id="grand-summary">
     <h2>Grand Summary</h2>
-    <p class="section-sub">Full ecosystem inventory &mdash; 996 persistent artifacts across 9 categories.</p>
+    <p class="section-sub">111 artifacts in this example.</p>
     <table>
-      <thead><tr><th>Category</th><th>Total</th><th>Keep</th><th>Archive</th><th>Delete</th><th>Fix</th></tr></thead>
-      <tbody>
-        <tr><td>Skills</td><td class="mono">394</td><td class="mono">247</td><td class="mono">&mdash;</td><td class="mono">147</td><td class="mono">&mdash;</td></tr>
-        <tr><td>Memory files</td><td class="mono">185</td><td class="mono">148</td><td class="mono">22</td><td class="mono">8</td><td class="mono">7</td></tr>
-        <tr><td>Handoff docs</td><td class="mono">313</td><td class="mono">9</td><td class="mono">114</td><td class="mono">178</td><td class="mono">&mdash;</td></tr>
-        <tr><td>ADRs</td><td class="mono">35</td><td class="mono">23</td><td class="mono">9</td><td class="mono">&mdash;</td><td class="mono">5</td></tr>
-        <tr><td>Plans + Reviews + Findings + Tasks</td><td class="mono">45</td><td class="mono">7</td><td class="mono">36</td><td class="mono">2</td><td class="mono">&mdash;</td></tr>
-        <tr><td>Worktrees</td><td class="mono">12</td><td class="mono">0</td><td class="mono">&mdash;</td><td class="mono">12</td><td class="mono">&mdash;</td></tr>
-        <tr><td>Lessons</td><td class="mono">3</td><td class="mono">3</td><td class="mono">&mdash;</td><td class="mono">&mdash;</td><td class="mono">1</td></tr>
-        <tr><td>Automation</td><td class="mono">5</td><td class="mono">3</td><td class="mono">&mdash;</td><td class="mono">1</td><td class="mono">2</td></tr>
-        <tr><td>Data provenance</td><td class="mono">4</td><td class="mono">4</td><td class="mono">&mdash;</td><td class="mono">&mdash;</td><td class="mono">&mdash;</td></tr>
-        <tr class="row-total"><td>Total</td><td class="mono">996</td><td class="mono">444</td><td class="mono">181</td><td class="mono">348</td><td class="mono">15</td></tr>
-      </tbody>
-    </table>
-    <p style="font-size:0.85rem;color:var(--ink-3);margin-top:1.25rem;line-height:1.6;">
-      <strong>996 persistent artifacts.</strong> 444 to keep (45%), 181 to archive (18%), 348 to delete (35%), 15 to fix (2%).
-      Disk recovery: ~156 MB from worktrees + ~2 MB from handoff duplicates.
-    </p>
+        <thead><tr><th>Category</th><th>Total</th><th>Keep</th><th>Archive</th><th>Delete</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>Memory files</td><td class="mono">40</td><td class="mono">30</td><td class="mono">7</td><td class="mono">1</td><td class="mono">2</td></tr>
+          <tr><td>Handoff docs</td><td class="mono">30</td><td class="mono">5</td><td class="mono">20</td><td class="mono">5</td><td class="mono">&mdash;</td></tr>
+          <tr><td>ADRs</td><td class="mono">12</td><td class="mono">8</td><td class="mono">3</td><td class="mono">&mdash;</td><td class="mono">1</td></tr>
+          <tr><td>Plans + Reviews + Findings + Tasks</td><td class="mono">25</td><td class="mono">10</td><td class="mono">14</td><td class="mono">1</td><td class="mono">&mdash;</td></tr>
+          <tr><td>Worktrees</td><td class="mono">4</td><td class="mono">2</td><td class="mono">&mdash;</td><td class="mono">2</td><td class="mono">&mdash;</td></tr>
+          <tr class="row-total"><td>Total</td><td class="mono">111</td><td class="mono">55</td><td class="mono">44</td><td class="mono">9</td><td class="mono">3</td></tr>
+        </tbody>
+      </table>
   </section>
 
-  <footer>Session N Audit Report &middot; YYYY-MM-DD &middot; Claude Code Ecosystem &middot; Full Coverage (996 artifacts)</footer>
+  <footer>Session N Audit Report &middot; YYYY-MM-DD &middot; example data, made up</footer>
 
 </div></main>
 
@@ -790,9 +636,9 @@ document.querySelectorAll('.hero, #phase2-intro, #critical').forEach(s => { if (
   ctx.scale(dpr, dpr);
 
   const cx = 190, cy = 190, maxR = 150;
-  const labels = ['Skills', 'Memory', 'Handoffs', 'ADRs', 'Docs', 'Worktrees'];
-  const activeData = [8.9, 47, 2.9, 60, 16, 40];     // % active/healthy (memory-hygiene aligned)
-  const dormantData = [91.1, 53, 97.1, 40, 84, 60]; // % dormant/stale (complement)
+  const labels = ['Memory', 'Handoffs', 'ADRs', 'Docs', 'Worktrees'];
+  const activeData = [70.4, 16.7, 66.7, 40, 62.5];   // % active/healthy (example values)
+  const dormantData = [29.6, 83.3, 33.3, 60, 37.5];  // % stale (complement)
   const n = labels.length;
   const angleStep = (2 * Math.PI) / n;
   const startAngle = -Math.PI / 2;
@@ -892,7 +738,7 @@ document.querySelectorAll('.hero, #phase2-intro, #critical').forEach(s => { if (
       tooltip.style.top = (getPoint(hit, activeData[hit]).y - 10) + 'px';
       tooltip.innerHTML = '<div class="tt-label">' + labels[hit] + '</div>'
         + '<div class="tt-row"><span class="tt-dot" style="background:#2DD4A8"></span> Active: ' + activeData[hit] + '%</div>'
-        + '<div class="tt-row"><span class="tt-dot" style="background:rgba(248,81,73,0.5)"></span> Dormant: ' + dormantData[hit] + '%</div>';
+        + '<div class="tt-row"><span class="tt-dot" style="background:rgba(248,81,73,0.5)"></span> Stale: ' + dormantData[hit] + '%</div>';
       canvas.style.cursor = 'pointer';
     } else {
       tooltip.style.display = 'none';

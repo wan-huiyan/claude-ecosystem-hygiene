@@ -15,28 +15,27 @@ scans first.
 
 | Question | Use this | Not this |
 |---|---|---|
-| "Which of my skills are actually getting referenced?" | `ecosystem-audit` (minutes, $0) | — |
+| "Which of my skills are actually getting used?" | `/skill-doctor`, built into Claude Code | — |
 | "Is my MEMORY.md bloated? Are axioms over Cowan's cap?" | `memory-hygiene` (seconds, $0) | — |
-| "**Do the HOT artifacts from the audit translate into better answers?**" | **this plugin** ($10+, 30min–3hrs) | ecosystem-audit alone (reference counts ≠ quality) |
+| "**Do the things I use often translate into better answers?**" | **this plugin** ($10+, 30min–3hrs) | use counts alone (use is not quality) |
 | "Which layer should a colleague copy first?" | this plugin (layered ablation flow) | — |
 
-The reference-count signal from `ecosystem-audit` answers *which artifacts get
+A use count answers *which artifacts get
 touched*. This harness answers *whether touching them actually changes the
 output*. Those are different questions.
 
 ## Relationship to the other plugins in this marketplace
 
 ```
-ecosystem-audit          →   ab-harness    →   memory-hygiene
-"what's HOT vs              "do the HOT artifacts         "prune what the
- DORMANT?"                   improve outcomes?"            harness showed
+/skill-doctor            →   ab-harness    →   memory-hygiene
+"what gets used?"           "does it improve              "prune what the
+                             outcomes?"                    harness showed
                                                            adds no value"
-   ~minutes, $0                ~30min–3hrs, $10+             ~minutes, $0
+   ~minutes                    ~30min–3hrs, $10+             ~minutes, $0
 ```
 
-- **ecosystem-audit** tells you utilization (8.9% of 394 skills invoked last 30
-  days, say). That catches DORMANT artifacts. But a HOT artifact might still be
-  noise — it gets touched and adds nothing.
+- **`/skill-doctor`** (built in) shows which skills are used and flags the ones never
+  invoked. But a skill that is used a lot might still be noise: it gets touched and adds nothing.
 - **this harness** runs the same tasks twice (setup-ON vs setup-OFF, or
   layer-by-layer strips) and reports whether the setup actually changes the
   answer. Only the harness can distinguish "HOT and useful" from "HOT and ritual."
@@ -137,7 +136,7 @@ CLAUDE_CONFIG_DIR=/tmp/claude-empty claude -p --output-format json \
 
 You should see ~10 skills visible, `has_axioms: false`, `session_start_hook_fired: false`. If not, your shell alias or function is swallowing the env var — read the skill's "Notes" section.
 
-**Step 2 — pick tasks with known pitfalls** (the `ecosystem-audit` HOT list is where to start).
+**Step 2 — pick tasks with known pitfalls** (start from the skills `/skill-doctor` shows as used most).
 
 **Step 3 — run each task on both envs with model pinned, `< /dev/null`, `--permission-mode bypassPermissions`, `--max-turns 40`.**
 
@@ -154,7 +153,7 @@ layered-ablation shadow-dir mechanism are in [`SKILL.md`](SKILL.md).
 - [x] **No client data.** Examples use generic `project-A` / `project-B` placeholders. All personal paths (`/Users/...`, `~/Documents/<real-project>`) removed.
 - [x] **Numbers preserved.** The 2026-04-21 binary A/B (27/30 turns, 1/3 pitfall) and 2026-04-23 layered ablation (C4 −2/3, C3 −1/3) are quoted as-is.
 - [x] **Heavyweight expectation bolded** at the top of the README.
-- [x] **Relationship to sibling plugins** explicit (audit → measure → clean).
+- [x] **Relationship to sibling plugins** explicit (use → measure → clean).
 - [x] **Example outputs linked**, not just referenced.
 - [x] **Canonical plugin layout.** `plugin.json` in `.claude-plugin/`, `SKILL.md` at root, `examples/` alongside.
 - [x] **MIT licensed.** Free to fork, modify, redistribute.

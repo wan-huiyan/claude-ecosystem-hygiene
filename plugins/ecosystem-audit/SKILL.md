@@ -1,12 +1,12 @@
 ---
 name: ecosystem-audit
-version: 1.2.4
-updated: 2026-08-04
+version: 1.3.0
+updated: 2026-12-24
 description: >
   ALWAYS use this skill when the user asks any question about their Claude Code setup, installed
   skills, memory system, lessons, feedbacks, handoffs, worktrees, ADRs, docs, or ~/.claude
-  directory health. This is the go-to skill for introspection of the Claude Code environment
-  itself. Specifically trigger on: (1) Skill inventory — "how many skills do I have", "which
+  directory health. The go-to skill for introspecting the Claude Code environment. Trigger on:
+  (1) Skill inventory — "how many skills do I have", "which
   skills am I using", "what's dormant", "which skills can I uninstall", "are there overlapping
   skills"; (2) Cleanup and hygiene — "clean up my ecosystem", "audit my setup", "~/.claude feels
   bloated", "monthly hygiene check", "what needs cleanup", "stale worktrees", "orphaned handoff
@@ -15,22 +15,47 @@ description: >
   forgetting", "why is the wrong skill firing", "duplicate skill confusion"; (4) Health
   dashboards — "show me a health dashboard", "utilization across skills/memory/handoffs",
   "ecosystem health report", "regenerate my stale audit"; (5) Any mention of auditing persistent
-  artifacts, session logs, JSONL analysis, or cross-project memory files. Produces an interactive
-  HTML report with P0/P1/P2 recommendations and a cleanup script, adding the runtime usage
-  analytics that schliff:doctor (per-skill quality) and memory-hygiene (knowledge store) lack.
-  Use this proactively whenever the user describes ANY ecosystem-level symptom, even if they
-  don't explicitly ask for an "audit".
+  artifacts, session logs, JSONL analysis, or cross-project memory files. Produces an HTML report
+  with P0/P1/P2 recommendations and a cleanup script. Skill use and cost come from the built-in
+  /skill-doctor and /doctor; this adds what they lack. Not schliff:doctor (per-skill quality) or
+  memory-hygiene (knowledge store). Use this proactively whenever the user describes ANY
+  ecosystem-level symptom, even if they don't explicitly ask for an "audit".
 ---
 
 # Ecosystem Audit
 
-A comprehensive audit of the entire `~/.claude/` ecosystem that scans 9 categories of persistent
-artifacts, scores each on a health scale, and produces an interactive HTML dashboard with
-prioritized cleanup recommendations.
+An audit of the `~/.claude/` ecosystem and project docs: memory, handoffs, ADRs, plans, reviews,
+findings, tasks and worktrees. It scores them in five areas, makes the skill checks that Claude Code's
+own commands do not, and produces an interactive HTML dashboard with prioritized cleanup
+recommendations.
+
+## Skill use and cost: run the built-ins
+
+Claude Code already reports which skills are used and what they cost. Do not count either from session
+logs yourself.
+
+| Command | What it reports |
+|---------|-----------------|
+| `/skill-doctor` | What each skill costs in context and how often it is used; skills in the listing that were never invoked, and where to turn them off; plugins not used recently. Bundled and enterprise skills are left out. Needs v2.1.252 or later. |
+| `/doctor` | A setup checkup: unused skills, MCP servers and plugins against their context cost, slow hooks, `CLAUDE.md` files, permissions. It asks before changing anything. |
+| `/doctor prompt-audit` | Outdated or conflicting instructions in `CLAUDE.md`, rules, skills, commands and subagents. Needs v2.1.283 or later. |
+| `/skills` | Lists skills and turns them off; `t` sorts by token count. |
+
+For "how many skills do I have", "which skills am I using", "what's dormant" or "which skills can I
+uninstall": count the installed skill folders, then ask the user to run `/skill-doctor` and share the
+report (`claude -p "/skill-doctor"` prints it as text). For the skills it flags, help the user judge
+which still fit their work.
+
+If `/skill-doctor` is not available (older Claude Code, feature flags not fetched, or a Remote Control
+connection), say so. Suggest updating, or running it in a terminal on the machine that holds the session.
+Never recommend removing a skill on a use count you did not get from it.
+
+What each command covers was read from the Claude Code docs on 2026-12-24
+([skills](https://code.claude.com/docs/en/skills), [memory](https://code.claude.com/docs/en/memory)).
 
 ## When to Use
 
-- User wants to know what skills are installed and which are actually used
+- User wants to know what skills are installed and which are actually used (start with the built-ins above)
 - User wants to clean up their Claude Code environment
 - User asks about ecosystem health, dormant artifacts, or storage bloat
 - Monthly hygiene check (recommend running every 30 days)
@@ -43,13 +68,13 @@ This skill orchestrates parallel subagents for speed. The audit runs in 3 phases
 
 ```
 Phase 1: Scan (parallel subagents)
-  ├── Skills: parse JSONL logs for invocations, classify by domain
+  ├── Skills: overlaps, injected instructions, broken folders
   ├── Memory: check all project dirs, apply memory-hygiene thresholds
   ├── Handoffs: count, classify lifecycle state, find orphans
   └── ADRs + Docs: read status fields, check links, classify
 
 Phase 2: Score (sequential)
-  ├── Calculate health % per category
+  ├── Calculate health % for the five areas
   ├── Apply lifecycle scoring for worktrees
   ├── Cross-reference with memory-hygiene thresholds
   └── Generate prioritized recommendations (P0/P1/P2)
@@ -64,32 +89,21 @@ Phase 3: Report (write files)
 Launch 4 parallel subagents, each responsible for one scan domain. Each subagent reports
 structured findings back to the orchestrator.
 
-### 1A. Skill Usage Scan
+### 1A. Skill Checks the Built-ins Do Not Make
 
-Parse JSONL session logs to determine which skills are actually invoked.
+Check the installed skills (`~/.claude/skills/*/` and installed plugins) for what the commands above
+do not report. These findings are listed in the report, not scored.
 
-**Data source:** `~/.claude/projects/<dir>/<uuid>.jsonl`
+- **Overlap clusters**: skills with similar trigger phrases. Say which should win for which use.
+- **Injected instructions**: skills that say "ALWAYS run" or inject into every session.
+- **Broken folders**: folders under `skills/` without SKILL.md (workspaces, cloned repos).
+- **Deprecated**: SKILL.md explicitly says "DEPRECATED" or "merged into".
 
-**What to extract:**
-- Lines where `message.content[].name == "Skill"` — these are invocations
-- Extract `input.skill` (skill name), `input.args`, and `timestamp`
-- Cross-reference with `toolUseResult.commandName` and `toolUseResult.success`
-
-**Classification rules:**
-- **Active**: invoked in the session log window (default: 30 days)
-- **Relevant-Dormant**: not invoked but domain-aligned with user's work (check user profile
-  in memory files for role/domain context)
-- **Niche-Dormant**: specialized domain unlikely to be needed (bio/chem databases, quantum
-  computing, wet-lab integrations, astrophysics, game dev, embedded systems)
-- **DevOps-Dormant**: IaC/CI/CD tools (terraform, helm, k8s, ansible, dockerfile, jenkins,
-  github-actions generators and validators)
-- **Not-a-Skill**: workspace directories, cloned repos, .DS_Store, README files
-- **Deprecated**: SKILL.md explicitly says "DEPRECATED" or "merged into"
-
-**Also check:**
-- Duplicate/overlap clusters: skills with similar trigger phrases
-- Adware: skills that say "ALWAYS run" or inject into every session
-- Skills without SKILL.md files
+**A skill is not triggering, or the wrong one fires:** check that it is not turned off (`skillOverrides`,
+`disable-model-invocation`, a disabled plugin); that its description is under the 1,536-character
+listing cap, with the trigger phrases in the part that survives; and that no other skill claims the same
+phrases. Then search the session logs (`~/.claude/projects/<dir>/<uuid>.jsonl`) for the words the user
+actually typed, and for `Skill` calls after them.
 
 ### 1B. Memory & Lessons Scan
 
@@ -160,11 +174,9 @@ Read and classify structured project documentation.
 
 ### Health Percentage Calculation
 
-Each category gets a health score from 0-100%. The methodology differs by category
+There are five areas: Memory, Handoffs, ADRs, Docs and Worktrees. Skills get no score; `/skill-doctor`
+reports their use. Each category gets a health score from 0-100%. The methodology differs by category
 because "healthy" means different things for different artifact types.
-
-**Skills**: `active_count / total_installed * 100`
-Simple utilization rate. Active = invoked in the log window.
 
 **Memory**: Weighted composite of sub-checks, computed from memory-hygiene's Discover report:
 - MEMORY.md line count vs threshold (weight: 25%)
@@ -229,6 +241,9 @@ tasks (7.2 turns / $0.30 vs C0's 18.8 turns / $0.57) means skills add latency on
 routine work even when they help on pitfall-prone tasks. Do **not** blanket-recommend
 "install more skills."
 
+`ref_count` is how often the layer was used: for a skill, the use count `/skill-doctor` shows; for a
+file, a count you take from the session logs (say how you counted it).
+
 For each **skill-type layer**, annotate with:
 
 | Field | Source | Values |
@@ -258,6 +273,7 @@ Generate two output files:
 Save to `docs/handoffs/ecosystem_audit_report.md` with:
 - Executive summary with key metrics
 - Per-category findings table
+- Skill checks (1A), with a line telling the reader to run `/skill-doctor` for use and cost
 - Prioritized recommendations
 - Cleanup script (ready-to-run shell commands)
 
@@ -266,8 +282,8 @@ Save to `docs/handoffs/ecosystem_audit_report.html` with:
 - Read `assets/report_template.html` for the base template
 - The template uses a dark terminal theme (GitHub-dark background, Inter headings,
   Fira Code / IBM Plex Mono data, teal accent `#2DD4A8`)
-- Populate the template by replacing data placeholders with audit results
-- Features: sticky sidebar nav, tabbed data views, radar chart (6 axes),
+- Populate the template by replacing its made-up example data with audit results
+- Features: sticky sidebar nav, tabbed data views, radar chart (5 axes),
   animated counters, hover tooltips, bar charts, priority-coded action cards
 
 #### Skills with Mismatched Trigger Surface (v1.2.0)
@@ -276,7 +292,7 @@ When `trigger_surface_mismatches` is non-empty, add a section to both markdown a
 HTML reports listing each mismatched skill with:
 
 - Skill name
-- `ref_count` (how often it appeared in session logs)
+- `ref_count` (how often it was used)
 - `delta_vs_noop_se` (A/B signal strength vs no-op control)
 - `latency_cost` (estimated turn overhead on generic tasks)
 - Recommendation: review trigger description, narrow scope to pitfall-prone tasks only, or deprecate
@@ -289,7 +305,7 @@ layer by name with the remediation options (add `ab_evidence` or set
 
 ### Radar Chart Data
 
-The radar chart shows 6 axes: Skills, Memory, Handoffs, ADRs, Docs, Worktrees.
+The radar chart shows 5 axes: Memory, Handoffs, ADRs, Docs, Worktrees.
 Each axis shows the health percentage from Phase 2 scoring.
 
 Two overlaid polygons:
@@ -304,9 +320,9 @@ This skill is designed to work alongside, not replace:
 
 - **ab-harness** (v1.2.0+): Counterfactual A/B + layered-ablation harness. Run to generate
   the `ab_evidence` fields this skill uses for T1 validation and latency annotation.
+- **`/skill-doctor`, `/doctor`** (built into Claude Code): skill use and cost. See above.
 - **schliff:doctor**: Structural quality scoring of individual SKILL.md files (7-dimension
-  scoring). Run after ecosystem-audit identifies dormant skills to assess whether they're
-  worth keeping based on quality.
+  scoring). Run on the skills `/skill-doctor` flags to judge whether they're worth keeping.
 - **schliff:mesh**: Cross-skill trigger overlap detection. Run after ecosystem-audit identifies
   overlap clusters to get detailed conflict analysis.
 - **memory-hygiene**: Deep persistent knowledge store audit. Run after ecosystem-audit flags
@@ -317,9 +333,10 @@ This skill is designed to work alongside, not replace:
 
 ## Edge Cases
 
-- **No session logs**: If `~/.claude/projects/` has no JSONL files, skip skill usage analysis
-  and note "no session data available" in the report. Other categories still work.
+- **No session logs**: If `~/.claude/projects/` has no JSONL files, note "no session data
+  available" in the report; a not-triggering skill cannot be traced to past prompts. The five areas
+  still work.
 - **No worktrees**: Score is 100% (clean state). Note "no worktrees found" in report.
 - **Single project**: Still audit global files (axioms, lessons, skills).
 - **Very large ecosystems** (>500 skills): Use subagent parallelism aggressively. Batch
-  skill classification into groups of 50.
+  skill checks into groups of 50.
