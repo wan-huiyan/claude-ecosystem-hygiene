@@ -1,27 +1,17 @@
 ---
 name: doc-freshness-reverse-lint
-description: |
-  Detect stale normative guidance after the user adds a NEW "don't X / avoid Y"
-  rule to ~/.claude/lessons.md, ~/.claude/axioms.md, or any
-  ~/.claude/projects/<slug>/memory/feedback_*.md. Also audits ~/.claude/skills/
-  for skills whose `last_verified` frontmatter has expired or that opt into a
-  freshness contract without declaring one (axiom #21). ALSO detects the
-  retirement case (v1.3.0): a rule that was RETIRED but whose CONDITION survives
-  in the docs as a live-looking branch ("X is retired — but it still applies if
-  you are a Y") after no Y exists. Trigger when: (1) a
-  PostToolUse hook fires on Edit|Write to one of those memory files and the diff
-  contains a new negation rule OR a retirement; (2) user asks "are my project docs still consistent
-  with my lessons / feedback?", "any stale advice in docs/?", "run doc freshness audit",
-  "any stale skills?", "did retiring that rule leave anything behind?"; (3) weekly cron audit is due. Produces a list of CANDIDATE
-  stale claims — file:line refs only. NEVER auto-edits. Conservative by design:
-  for prose lint, surfaces only when the new rule has an explicit negation
-  (don't / never / avoid / stop) AND a multi-token searchable phrase AND ≥1 grep hit.
-  For skill freshness, the default mode flags only on EXPLICIT frontmatter signals
-  (expired `last_verified`, or `scope: project-specific` without `last_verified`);
-  the heuristic project-marker scan is opt-in via `--scan-untagged`. If zero hits,
-  the skill exits silent.
+description: >
+  Find stale guidance in project docs/ after a new "don't X / avoid Y" rule lands in
+  ~/.claude/lessons.md, axioms.md or projects/<slug>/memory/feedback_*.md, or a rule is retired but
+  its condition survives ("X is retired — but it still applies if you are a Y"). Also audits
+  ~/.claude/skills/ for expired `last_verified` frontmatter or a freshness contract that declares
+  none. Use when: a PostToolUse hook fires on Edit|Write to those files with a new negation or
+  retirement; the weekly cron audit is due; or the user asks "are my project docs still consistent
+  with my lessons / feedback?", "any stale advice in docs/?", "run doc freshness audit", "any stale
+  skills?", "did retiring that rule leave anything behind?". Lists candidate file:line refs, never
+  edits.
 author: Claude (for Huiyan, 2026-04-24)
-version: 1.4.0
+version: 1.4.1
 date: 2026-08-06
 ---
 

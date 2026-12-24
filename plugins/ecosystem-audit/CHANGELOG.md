@@ -1,5 +1,9 @@
 # Changelog — ecosystem-audit
 
+## v1.3.1 — 2026-12-24
+
+A shorter description, which every session loads. The quoted trigger phrases are all kept.
+
 ## v1.3.0 — 2026-12-24
 
 ### Skill use and cost now come from the built-in commands

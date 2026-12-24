@@ -1,18 +1,14 @@
 ---
 name: ab-harness
-description: |
-  Run a counterfactual A/B harness on Claude Code to measure whether the user's
-  ~/.claude setup (memories, lessons, axioms, skills, hooks, plugins) actually helps
-  on real tasks vs. a blank-canvas env. Use when: (1) User wants to "prove my setup
-  works" or "quantify setup impact" to colleagues; (2) User asks "is my setup actually
-  helping" beyond what /skill-doctor's use counts can show; (3) A
-  project has the counterfactual measurement step of an audit → measure → clean
-  pipeline queued. Covers the clean-env mechanism (CLAUDE_CONFIG_DIR), what it does
-  and doesn't isolate, fair-comparison knobs (model pinning, permission mode, stdin),
-  how to mine num_turns/tool_calls/pitfall-hits from the resulting JSONL transcripts,
-  and the honest caveats any n=3 harness report must declare.
+description: >
+  Run a counterfactual A/B test of whether your ~/.claude setup (memories, lessons, axioms, skills,
+  hooks, plugins) helps on real tasks, compared with a blank env. Use when: the user wants to "prove
+  my setup works" or "quantify setup impact", asks "is my setup actually helping" beyond
+  /skill-doctor's use counts, or has the measurement step of an audit → measure → clean pipeline
+  queued. Covers clean-env isolation and its limits, fair comparison, mining the transcripts and the
+  caveats a small-n report must state.
 author: wan-huiyan (Claude-assisted, from 2026-04-21 binary A/B session; layered-ablation extensions 2026-04-23)
-version: 1.2.2
+version: 1.2.3
 date: 2026-04-23
 ---
 

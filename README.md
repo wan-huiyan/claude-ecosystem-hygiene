@@ -210,6 +210,7 @@ Every repo in this family depends on Claude Code internals — transcript JSONL 
 
 ## Version History
 
+- **v1.14.2** (2026-12-24) — Shorter descriptions for the five plugins kept here: 5,745 to 3,589 characters, which every session loads. The quoted trigger phrases are all still there. `ab-harness` 1.2.3, `doc-freshness-reverse-lint` 1.4.1, `ecosystem-audit` 1.3.1, `green-gate-never-examined-the-case` 1.0.2, `plugin-repo-ci-release` 1.1.2.
 - **v1.14.1** (2026-12-24) — `plugin-repo-ci-release` 1.1.1 stages the files it adds by name instead of `git add -A`, which could publish stray files.
 - **v1.14.0** (2026-12-24) — The setup checks are the product: `ab-harness`, `ecosystem-audit`, `doc-freshness-reverse-lint`, `context-police` and `memory-hygiene`. `ecosystem-audit` 1.3.0 leaves skill use and cost to Claude Code's `/skill-doctor` and `/doctor`, and its example report is updated for the five areas. `claude-plugin-repo-ci-release` is renamed to `plugin-repo-ci-release` (1.1.0), whose validator now rejects reserved plugin names. `repo-hygiene` and `skill-portfolio-repo-placement-scan` are moved to `archive/`; placement lives on in `agent-review-panel`. `ab-harness` 1.2.2 takes use counts from `/skill-doctor`.
 

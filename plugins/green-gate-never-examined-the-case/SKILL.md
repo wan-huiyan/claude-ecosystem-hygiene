@@ -1,16 +1,13 @@
 ---
 name: green-gate-never-examined-the-case
-description: |
-  A check reported clean without examining the case it exists for — "green" meant
-  "nothing ran". Use when about to trust a gate, test or CI step you have never watched
-  fail; when a guard is green but the bug it guards shipped anyway; when a check passes
-  on a shallow clone, a disabled object, a malformed input or an empty result; or when a
-  gate fires and you are about to satisfy it without asking what the wrong state already
-  cost. Five measured mechanisms and a review checklist. The test: make it fail on
-  purpose once, and check what the failure already cost before clearing it. NOT for
-  measuring an existing suite's catch rate (test-effectiveness-auditor) or flaky tests.
+description: >
+  A check reported clean without examining the case it exists for: "green" meant "nothing ran". Use
+  before trusting a gate, test or CI step you have never watched fail; when a guard is green but its
+  bug shipped anyway; when a check passes on a shallow clone, a disabled object, malformed input or
+  an empty result; or before satisfying a gate that fired without asking what the wrong state
+  already cost. NOT for a suite's catch rate (test-effectiveness-auditor) or flaky tests.
 author: Claude Code
-version: 1.0.1
+version: 1.0.2
 date: 2026-08-11
 ---
 
