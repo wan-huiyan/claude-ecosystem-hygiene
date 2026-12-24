@@ -18,7 +18,7 @@ description: >
   `marketplace.json` from scratch, a one-off manual release, or debugging an unrelated
   failing GitHub Action — those are not Claude-Code-plugin-repo CI/release setup.
 author: wan-huiyan
-version: 1.1.0
+version: 1.1.1
 ---
 
 # Claude Plugin Repo CI + Release Automation
@@ -136,7 +136,8 @@ CI. This local pre-check is the single most important step.
 
 ```bash
 git checkout -b ci/add-validation-and-release
-git add -A && git commit -m "ci: add structure validation + release-on-version-bump"
+git add .github VERSION    # plus any manifest you fixed in step 3; never `git add -A`, it takes stray files along
+git commit -m "ci: add structure validation + release-on-version-bump"
 git push -u origin ci/add-validation-and-release
 gh pr create --base main --title "..." --body "..."
 ```

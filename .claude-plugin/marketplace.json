@@ -17,7 +17,7 @@
       "name": "plugin-repo-ci-release",
       "source": "./plugins/plugin-repo-ci-release",
       "description": "Wire up CI validation + automatic release-cutting for a Claude Code plugin/marketplace repo: a structure validator on every PR/push and a release-on-version-bump job, plus the bundled validator script and workflow templates. Use when a plugin repo has no CI or its GitHub Releases drift behind the shipped version.",
-      "version": "1.1.0"
+      "version": "1.1.1"
     },
     {
       "name": "context-police",
