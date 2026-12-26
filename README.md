@@ -1,6 +1,8 @@
 # Claude Code Ecosystem Hygiene
 
-> **Archived on 26 December 2026.** The plugins can still be installed and read. They get no more updates.
+> **Archived on 26 December 2026.** The plugins can still be installed and read, and the ones kept
+> here get no more updates. context-police, memory-hygiene and test-effectiveness-auditor live in their own repositories, which
+> go on: install them from there.
 
 **Does your Claude Code setup improve results?** [`ab-harness`](plugins/ab-harness/) helps you find out: it
 runs the same tasks with your setup and without it, then compares turns, tool calls, cost and the known
