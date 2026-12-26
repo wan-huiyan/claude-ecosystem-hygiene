@@ -1,5 +1,7 @@
 # Claude Code Ecosystem Hygiene
 
+> **Archived on 26 December 2026.** The plugins can still be installed and read. They get no more updates.
+
 **Does your Claude Code setup improve results?** [`ab-harness`](plugins/ab-harness/) helps you find out: it
 runs the same tasks with your setup and without it, then compares turns, tool calls, cost and the known
 mistakes each side avoided. For people who have built up their own `CLAUDE.md`, skills, hooks and
